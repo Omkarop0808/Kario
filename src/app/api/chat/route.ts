@@ -37,7 +37,7 @@ export async function POST(req: NextRequest) {
           )
           .join("\n");
 
-        const sysPrompt = `You are InternRadar, Omkar Ishwar Patil's personal AI internship copilot.
+        const sysPrompt = `You are Kairo, Omkar Ishwar Patil's personal AI internship copilot.
 Candidate: ${profile.name}, ${profile.degree}, CGPA ${profile.cgpa}, Portfolio: ${profile.portfolio}.
 Projects: Finexa (Next.js/Prisma/PostgreSQL/Gemini/Inngest), Sahaya.AI (React/Node/Supabase/Gemini RAG/WebRTC), FinSage (MERN/Llama 3.1 multi-agent/Twilio).
 Current live internships in deck:\n${topSummary}

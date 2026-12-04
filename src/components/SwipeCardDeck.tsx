@@ -104,7 +104,7 @@ export function SwipeCardDeck({
         <div>
           <p className="text-[15px] font-medium text-[var(--text-primary)]">Deck cleared</p>
           <p className="text-xs text-[var(--text-secondary)] mt-1">
-            All matching roles reviewed. Ask InternRadar below or tap the status bar to scan.
+            All matching roles reviewed. Ask Kairo below or tap the status bar to scan.
           </p>
         </div>
         {canUndo && onUndo && (
