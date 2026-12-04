@@ -1,11 +1,11 @@
 {
-  "name": "InternRadar — Omkar's Internship Copilot",
-  "short_name": "InternRadar",
-  "description": "Personal mobile-first internship discovery & apply copilot across Internshala, LinkedIn Hidden Posts, and Wellfound.",
+  "name": "Kairo — Personal Internship Copilot",
+  "short_name": "Kairo",
+  "description": "Mobile-first internship discovery & apply copilot across Internshala, LinkedIn Hidden Posts, and Wellfound.",
   "start_url": "/",
   "display": "standalone",
-  "background_color": "#FAFAFA",
-  "theme_color": "#09090B",
+  "background_color": "#111110",
+  "theme_color": "#111110",
   "orientation": "portrait",
   "icons": [
     {

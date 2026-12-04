@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import {
   Briefcase,
@@ -71,7 +71,18 @@ const MINI_THUMBS = [
 
 export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppProps) {
   const { user } = useUser();
+  const [showSplash, setShowSplash] = useState(true);
+  const [splashFade, setSplashFade] = useState(false);
   const [jobs, setJobs] = useState<JobCard[]>(initialJobs);
+
+  useEffect(() => {
+    const t1 = setTimeout(() => setSplashFade(true), 680);
+    const t2 = setTimeout(() => setShowSplash(false), 1020);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+    };
+  }, []);
   const [profile, setProfile] = useState<CandidateProfile>(initialProfile);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
   const [activeTab, setActiveTab] = useState<MainTab>("home");
@@ -303,6 +314,25 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
       className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex justify-center transition-colors duration-200"
     >
       <div className="w-full max-w-[440px] min-h-screen bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-hairline)] flex flex-col relative pb-28">
+        {/* Kairo Launch Transition Splash Screen */}
+        {showSplash && (
+          <div
+            className={`fixed inset-0 z-50 bg-[var(--bg-canvas)] flex flex-col items-center justify-center gap-3.5 transition-opacity duration-300 ${
+              splashFade ? "opacity-0 pointer-events-none" : "opacity-100"
+            }`}
+          >
+            <div className="animate-kairo-splash flex flex-col items-center gap-3">
+              <img
+                src="/icon.svg"
+                alt="Kairo"
+                className="w-20 h-20 rounded-[22px] border border-[var(--border-hairline)]"
+              />
+              <span className="text-[20px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Kairo
+              </span>
+            </div>
+          </div>
+        )}
         {/* Hidden Native Resume File Picker (Triggered from + Menu or Profile) */}
         <input
           ref={resumeInputRef}
@@ -370,8 +400,9 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                         {statusPill}
                       </span>
                     </button>
-                    <span className="mt-1 inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[11px] font-medium text-[var(--text-secondary)]">
-                      InternRadar
+                    <span className="mt-1 inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[var(--bg-elevated)] text-[11px] font-medium text-[var(--text-secondary)]">
+                      <img src="/icon.svg" alt="Kairo" className="w-3.5 h-3.5 rounded-[4px]" />
+                      Kairo
                     </span>
                   </div>
 
@@ -573,7 +604,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="Message InternRadar"
+                    placeholder="Message Kairo"
                     className="w-full bg-transparent text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
                   />
                   {chatInput.trim() && (
@@ -822,8 +853,8 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
             {/* Atmospheric Identity Card */}
             <div className="rounded-[24px] border border-[var(--border-hairline)] p-5 h-44 flex flex-col justify-between relative overflow-hidden surface-hero-profile">
               <div className="flex items-center justify-end gap-1.5 text-white/90 font-semibold text-sm">
-                <Radar className="w-4 h-4 text-emerald-400" />
-                InternRadar
+                <img src="/icon.svg" alt="Kairo" className="w-4 h-4 rounded-[4px]" />
+                Kairo
               </div>
               <div className="flex items-end justify-between gap-3">
                 <div>

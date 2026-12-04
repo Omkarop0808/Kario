@@ -16,14 +16,18 @@ const jetbrainsMono = JetBrains_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "InternRadar — Personal Internship Copilot",
+  title: "Kairo — Personal Internship Copilot",
   description:
     "Mobile-first internship copilot across Internshala, LinkedIn Hidden Posts, and Wellfound with swipeable cards, HR-first referrals, and auto-fill review.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "black-translucent",
-    title: "InternRadar",
+    title: "Kairo",
   },
 };
 
