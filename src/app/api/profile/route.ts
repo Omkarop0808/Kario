@@ -5,14 +5,14 @@ import { CandidateProfile } from "@/lib/types";
 
 export async function GET() {
   const { userId } = await auth();
-  return NextResponse.json({ profile: loadProfile(userId) });
+  return NextResponse.json({ profile: await loadProfile(userId) });
 }
 
 export async function PUT(req: NextRequest) {
   try {
     const { userId } = await auth();
     const body = (await req.json()) as Partial<CandidateProfile>;
-    const current = loadProfile(userId);
+    const current = await loadProfile(userId);
     const next: CandidateProfile = {
       ...current,
       ...body,
@@ -21,7 +21,7 @@ export async function PUT(req: NextRequest) {
         ...(body.preferences || {}),
       },
     };
-    saveProfile(next, userId);
+    await saveProfile(next, userId);
     return NextResponse.json({ ok: true, profile: next });
   } catch {
     return NextResponse.json({ error: "Failed to save profile" }, { status: 500 });

@@ -1,8 +1,23 @@
 import fs from "fs";
 import path from "path";
+import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { CandidateProfile, JobCard } from "./types";
 import { DEFAULT_PROFILE, sortJobs } from "./profile";
 import { SEED_JOBS } from "./seed-jobs";
+
+let supabaseSingleton: SupabaseClient | null = null;
+
+function getSupabase(): SupabaseClient | null {
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  if (!url || !key) return null;
+  if (!supabaseSingleton) {
+    supabaseSingleton = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  }
+  return supabaseSingleton;
+}
 
 function safeUserKey(userId?: string | null): string {
   if (!userId) return "default";
@@ -28,7 +43,32 @@ function getDataDir(userId?: string | null): string {
   }
 }
 
-export function loadJobs(userId?: string | null): JobCard[] {
+export async function loadJobs(userId?: string | null): Promise<JobCard[]> {
+  const userKey = safeUserKey(userId);
+  const sb = getSupabase();
+
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from("kairo_jobs")
+        .select("data, status")
+        .eq("user_id", userKey);
+      if (!error && Array.isArray(data) && data.length > 0) {
+        const jobs = data.map((row) => ({
+          ...(row.data as JobCard),
+          status: (row.status || (row.data as JobCard).status || "new") as JobCard["status"],
+        }));
+        return sortJobs(jobs);
+      }
+      if (!error && Array.isArray(data) && data.length === 0) {
+        await saveJobs(SEED_JOBS, userId);
+        return sortJobs(SEED_JOBS);
+      }
+    } catch {
+      // fall through to local fallback
+    }
+  }
+
   const file = path.join(getDataDir(userId), "jobs.json");
   try {
     if (fs.existsSync(file)) {
@@ -39,18 +79,38 @@ export function loadJobs(userId?: string | null): JobCard[] {
       }
     }
   } catch {
-    // fall through to seed
+    // fall through
   }
-  saveJobs(SEED_JOBS, userId);
+  await saveJobs(SEED_JOBS, userId);
   return sortJobs(SEED_JOBS);
 }
 
-export function saveJobs(jobs: JobCard[], userId?: string | null): void {
+export async function saveJobs(jobs: JobCard[], userId?: string | null): Promise<void> {
+  const sorted = sortJobs(jobs);
+  const userKey = safeUserKey(userId);
+  const sb = getSupabase();
+
+  if (sb && sorted.length > 0) {
+    try {
+      const rows = sorted.map((job) => ({
+        user_id: userKey,
+        job_id: job.id,
+        apply_url: job.applyUrl,
+        status: job.status,
+        data: job,
+        updated_at: new Date().toISOString(),
+      }));
+      await sb.from("kairo_jobs").upsert(rows, { onConflict: "user_id,job_id" });
+    } catch {
+      // fall through
+    }
+  }
+
   const file = path.join(getDataDir(userId), "jobs.json");
   try {
-    fs.writeFileSync(file, JSON.stringify(sortJobs(jobs), null, 2), "utf-8");
+    fs.writeFileSync(file, JSON.stringify(sorted, null, 2), "utf-8");
   } catch {
-    // ignore read-only fs errors gracefully
+    // ignore read-only fs errors
   }
 }
 
@@ -73,7 +133,25 @@ export function mergeJobs(
   return { merged: sortJobs(Array.from(byUrl.values())), addedCount };
 }
 
-export function loadProfile(userId?: string | null): CandidateProfile {
+export async function loadProfile(userId?: string | null): Promise<CandidateProfile> {
+  const userKey = safeUserKey(userId);
+  const sb = getSupabase();
+
+  if (sb) {
+    try {
+      const { data, error } = await sb
+        .from("kairo_profiles")
+        .select("profile")
+        .eq("user_id", userKey)
+        .maybeSingle();
+      if (!error && data?.profile) {
+        return { ...DEFAULT_PROFILE, ...(data.profile as CandidateProfile) };
+      }
+    } catch {
+      // fall through
+    }
+  }
+
   const file = path.join(getDataDir(userId), "profile.json");
   try {
     if (fs.existsSync(file)) {
@@ -86,11 +164,32 @@ export function loadProfile(userId?: string | null): CandidateProfile {
   return DEFAULT_PROFILE;
 }
 
-export function saveProfile(profile: CandidateProfile, userId?: string | null): void {
+export async function saveProfile(
+  profile: CandidateProfile,
+  userId?: string | null
+): Promise<void> {
+  const userKey = safeUserKey(userId);
+  const sb = getSupabase();
+
+  if (sb) {
+    try {
+      await sb.from("kairo_profiles").upsert(
+        {
+          user_id: userKey,
+          profile,
+          updated_at: new Date().toISOString(),
+        },
+        { onConflict: "user_id" }
+      );
+    } catch {
+      // fall through
+    }
+  }
+
   const file = path.join(getDataDir(userId), "profile.json");
   try {
     fs.writeFileSync(file, JSON.stringify(profile, null, 2), "utf-8");
   } catch {
-    // ignore read-only fs errors gracefully
+    // ignore read-only fs errors
   }
 }

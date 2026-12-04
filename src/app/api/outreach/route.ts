@@ -23,13 +23,11 @@ export async function POST(req: NextRequest) {
     const jobId = String(body.jobId || "").slice(0, 120);
     const verifyLive = Boolean(body.verifyLive);
     const { userId } = await auth();
-    const jobs = loadJobs(userId);
+    const [jobs, profile] = await Promise.all([loadJobs(userId), loadProfile(userId)]);
     const job = jobs.find((j) => j.id === jobId);
     if (!job) {
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
     }
-
-    const profile = loadProfile(userId);
     const cacheKey = `${job.id}:${profile.resumeUpdatedAt || "base"}`;
     const cached = getCached<OutreachPack>("outreach", cacheKey);
 

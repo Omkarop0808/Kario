@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { loadJobs, loadProfile, mergeJobs, saveJobs } from "@/lib/storage";
 import { scanInternshala, scanLinkedInHidden } from "@/lib/scanners";
 import { checkRateLimit, getCached, getClientKey, setCached, singleFlight } from "@/lib/guard";
+import { JobCard } from "@/lib/types";
 
 const SCAN_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes — prevents Firecrawl quota exhaustion
 
@@ -12,20 +14,19 @@ interface ScanResponse {
   sources: { internshala: number; linkedinHidden: number };
   addedCount: number;
   total: number;
-  jobs: ReturnType<typeof loadJobs>;
+  jobs: JobCard[];
 }
 
-async function executeScan(force = false): Promise<ScanResponse> {
+async function executeScan(userId: string | null, force = false): Promise<ScanResponse> {
   if (!force) {
     const recent = getCached<ScanResponse>("scan", "latest");
     if (recent) {
-      return { ...recent, cached: true, jobs: loadJobs() };
+      return { ...recent, cached: true, jobs: await loadJobs(userId) };
     }
   }
 
   return singleFlight("live-scan", async () => {
-    const profile = loadProfile();
-    const existing = loadJobs();
+    const [profile, existing] = await Promise.all([loadProfile(userId), loadJobs(userId)]);
 
     const [internshalaJobs, linkedinJobs] = await Promise.all([
       scanInternshala(profile),
@@ -34,7 +35,7 @@ async function executeScan(force = false): Promise<ScanResponse> {
 
     const incoming = [...internshalaJobs, ...linkedinJobs];
     const { merged, addedCount } = mergeJobs(existing, incoming);
-    saveJobs(merged);
+    await saveJobs(merged, userId);
 
     const payload: ScanResponse = {
       ok: true,
@@ -64,7 +65,8 @@ export async function POST(req: NextRequest) {
     );
   }
   try {
-    const result = await executeScan(false);
+    const { userId } = await auth();
+    const result = await executeScan(userId, false);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(
@@ -83,7 +85,8 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   try {
-    const result = await executeScan(isCron);
+    const { userId } = await auth();
+    const result = await executeScan(userId, isCron);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

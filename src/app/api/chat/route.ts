@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { loadJobs, loadProfile } from "@/lib/storage";
 import { checkRateLimit, getClientKey } from "@/lib/guard";
+import { JobCard } from "@/lib/types";
 
 export async function POST(req: NextRequest) {
   const client = getClientKey(req.headers);
@@ -21,8 +22,7 @@ export async function POST(req: NextRequest) {
     }
 
     const { userId } = await auth();
-    const jobs = loadJobs(userId);
-    const profile = loadProfile(userId);
+    const [jobs, profile] = await Promise.all([loadJobs(userId), loadProfile(userId)]);
     const lower = message.toLowerCase();
 
     // Optional live Gemini API if user adds GEMINI_API_KEY in .env.local
@@ -127,7 +127,7 @@ Answer concisely in 2-4 sentences, never exaggerate skills, and be directly acti
 
 function detectAction(
   lower: string,
-  jobs: ReturnType<typeof loadJobs>
+  jobs: JobCard[]
 ): { type: string; value?: string } | null {
   if (/scan|refresh|more jobs/i.test(lower)) return { type: "scan" };
   if (/hidden|linkedin/i.test(lower)) return { type: "filter", value: "LinkedIn Hidden" };

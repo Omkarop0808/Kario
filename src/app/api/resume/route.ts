@@ -87,7 +87,7 @@ export async function POST(req: NextRequest) {
     });
 
     const { userId } = await auth();
-    const currentProfile = loadProfile(userId);
+    const currentProfile = await loadProfile(userId);
     const mergedSkills =
       detectedSkills.length >= 3
         ? Array.from(new Set([...detectedSkills, ...currentProfile.skills])).slice(0, 28)
@@ -99,9 +99,9 @@ export async function POST(req: NextRequest) {
       resumeFileName: safeName,
       resumeUpdatedAt: new Date().toISOString(),
     };
-    saveProfile(updatedProfile, userId);
+    await saveProfile(updatedProfile, userId);
 
-    const jobs = loadJobs(userId);
+    const jobs = await loadJobs(userId);
     const rescored = sortJobs(
       jobs.map((job) => {
         const { fitScore, matchReason, tags } = scoreOpportunity(
@@ -114,7 +114,7 @@ export async function POST(req: NextRequest) {
         return { ...job, fitScore, matchReason, tags: tags.length > 0 ? tags : job.tags };
       })
     );
-    saveJobs(rescored, userId);
+    await saveJobs(rescored, userId);
 
     return NextResponse.json({
       ok: true,

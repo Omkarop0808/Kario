@@ -6,7 +6,9 @@ export const dynamic = "force-dynamic";
 
 export default async function HomePage() {
   const { userId } = await auth();
-  const initialJobs = loadJobs(userId);
-  const initialProfile = loadProfile(userId);
+  const [initialJobs, initialProfile] = await Promise.all([
+    loadJobs(userId),
+    loadProfile(userId),
+  ]);
   return <InternRadarApp initialJobs={initialJobs} initialProfile={initialProfile} />;
 }
