@@ -456,7 +456,28 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
 
             {/* Main Swipe Stream */}
             <main className="flex-1 px-4 pt-1 pb-24 space-y-4">
-              {/* History & Date Pill */}
+              {/* History & Date Pill + Prominent Clerk Sign-In when Signed Out */}
+              <SignedOut>
+                <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
+                  <div className="min-w-0">
+                    <p className="text-xs font-medium text-[var(--text-primary)] truncate">
+                      Sign in with Google or GitHub
+                    </p>
+                    <p className="text-[11px] text-[var(--text-muted)] truncate">
+                      Save your private resume & applied tracker
+                    </p>
+                  </div>
+                  <SignInButton mode="modal">
+                    <button
+                      type="button"
+                      className="shrink-0 h-8 px-3.5 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-xs font-semibold hover:opacity-90 cursor-pointer"
+                    >
+                      Sign in
+                    </button>
+                  </SignInButton>
+                </div>
+              </SignedOut>
+
               <div className="text-center space-y-1.5">
                 <p className="text-[11.5px] text-[var(--text-muted)]">
                   Your history is kept · {appBuckets.ready.length + appBuckets.sent.length}{" "}
