@@ -76,8 +76,8 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
   const [jobs, setJobs] = useState<JobCard[]>(initialJobs);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setSplashFade(true), 680);
-    const t2 = setTimeout(() => setShowSplash(false), 1020);
+    const t1 = setTimeout(() => setSplashFade(true), 1180);
+    const t2 = setTimeout(() => setShowSplash(false), 1520);
     return () => {
       clearTimeout(t1);
       clearTimeout(t2);
@@ -314,14 +314,23 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
       className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex justify-center transition-colors duration-200"
     >
       <div className="w-full max-w-[440px] min-h-screen bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-hairline)] flex flex-col relative pb-28">
-        {/* Kairo Launch Transition Splash Screen */}
+        {/* Kairo Launch Transition Splash Screen with Fading Background Watermark */}
         {showSplash && (
           <div
-            className={`fixed inset-0 z-50 bg-[var(--bg-canvas)] flex flex-col items-center justify-center gap-3.5 transition-opacity duration-300 ${
+            className={`fixed inset-0 z-50 bg-[var(--bg-canvas)] flex flex-col items-center justify-center overflow-hidden transition-opacity duration-300 ${
               splashFade ? "opacity-0 pointer-events-none" : "opacity-100"
             }`}
           >
-            <div className="animate-kairo-splash flex flex-col items-center gap-3">
+            {/* Atmospheric Background "Kairo" Watermark appearing & disappearing */}
+            <span
+              aria-hidden="true"
+              className="animate-kairo-watermark select-none pointer-events-none absolute text-[88px] sm:text-[104px] font-semibold tracking-[-0.04em] text-[var(--text-primary)] leading-none"
+            >
+              Kairo
+            </span>
+
+            {/* Foreground Kairo Monogram + Wordmark */}
+            <div className="animate-kairo-splash relative z-10 flex flex-col items-center gap-3.5">
               <img
                 src="/icon.svg"
                 alt="Kairo"
