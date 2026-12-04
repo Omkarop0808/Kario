@@ -79,9 +79,9 @@ export async function POST(req: NextRequest) {
 export async function GET(req: NextRequest) {
   // Optional CRON_SECRET guard for Vercel Cron
   const cronSecret = process.env.CRON_SECRET;
-  const auth = req.headers.get("authorization");
+  const authHeader = req.headers.get("authorization");
   const isCron = req.nextUrl.searchParams.get("cron") === "1";
-  if (isCron && cronSecret && auth && auth !== `Bearer ${cronSecret}`) {
+  if (isCron && cronSecret && authHeader && authHeader !== `Bearer ${cronSecret}`) {
     return NextResponse.json({ ok: false, error: "Unauthorized" }, { status: 401 });
   }
   try {
