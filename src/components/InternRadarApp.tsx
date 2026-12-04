@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import {
   Briefcase,
   Calendar,
@@ -70,7 +70,7 @@ const MINI_THUMBS = [
 ];
 
 export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppProps) {
-  const { user } = useUser();
+  const { isLoaded, isSignedIn, user } = useUser();
   const [showSplash, setShowSplash] = useState(true);
   const [splashFade, setSplashFade] = useState(false);
   const [jobs, setJobs] = useState<JobCard[]>(initialJobs);
@@ -457,7 +457,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
             {/* Main Swipe Stream */}
             <main className="flex-1 px-4 pt-1 pb-24 space-y-4">
               {/* History & Date Pill + Prominent Clerk Sign-In when Signed Out */}
-              <SignedOut>
+              {isLoaded && !isSignedIn && (
                 <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
                   <div className="min-w-0">
                     <p className="text-xs font-medium text-[var(--text-primary)] truncate">
@@ -476,7 +476,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                     </button>
                   </SignInButton>
                 </div>
-              </SignedOut>
+              )}
 
               <div className="text-center space-y-1.5">
                 <p className="text-[11.5px] text-[var(--text-muted)]">
@@ -865,10 +865,9 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
           <main className="flex-1 px-4 pt-6 pb-8 space-y-5">
             <div className="flex items-center justify-between">
               <h1 className="text-[18px] font-semibold">Profile</h1>
-              <SignedIn>
+              {isLoaded && isSignedIn ? (
                 <UserButton />
-              </SignedIn>
-              <SignedOut>
+              ) : (
                 <SignInButton mode="modal">
                   <button
                     type="button"
@@ -877,7 +876,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                     Sign in
                   </button>
                 </SignInButton>
-              </SignedOut>
+              )}
             </div>
 
             {/* Atmospheric Identity Card */}
