@@ -1,0 +1,154 @@
+/* hallmark · v2.0.0 · theme: obsidian-studio · scope: app · posture: restrained · signature: stacked-swipe-deck */
+/* critique: warm obsidian surfaces with hairline elevation, zero neon gradients, sentence-case typography, and Apple-quiet pill chrome */
+@import "tailwindcss";
+
+:root {
+  --bg-canvas: #111110;
+  --bg-surface: #1c1c1b;
+  --bg-elevated: #242422;
+  --bg-pill: #2e2e2b;
+  --bg-badge: #3a3a37;
+  --border-hairline: rgba(255, 255, 255, 0.08);
+  --border-strong: rgba(255, 255, 255, 0.16);
+  --text-primary: #f4f4f2;
+  --text-secondary: #a1a19a;
+  --text-muted: #767670;
+  --cta-bg: #f4f4f2;
+  --cta-ink: #111110;
+  --monogram-bg: #f4f4f2;
+  --monogram-ink: #111110;
+  --accent-emerald: #22c55e;
+  --accent-emerald-ink: #052e16;
+  --shadow-card: 0 22px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --shadow-dock: 0 14px 34px rgba(0, 0, 0, 0.45);
+  --hero-apps: linear-gradient(135deg, #4b4b48 0%, #2d2d2b 65%, #1c1c1b 100%);
+  --hero-refs: linear-gradient(135deg, #424542 0%, #292b29 65%, #1c1c1b 100%);
+  --hero-profile: linear-gradient(150deg, #5d5950 0%, #383631 48%, #1d1d1b 100%);
+  --banner-0: linear-gradient(135deg, #d6d0c4 0%, #b8b2a6 45%, #8a857b 100%);
+  --banner-1: linear-gradient(135deg, #cbd2d4 0%, #9fa9ae 50%, #6d767c 100%);
+  --banner-2: linear-gradient(135deg, #d8cfc4 0%, #b5a796 50%, #7d7063 100%);
+  --banner-3: linear-gradient(135deg, #cfd4cc 0%, #9aa396 50%, #697367 100%);
+  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 72%, rgba(0, 0, 0, 0.16));
+}
+
+[data-theme="light"] {
+  --bg-canvas: #f5f5f3;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f0f0ed;
+  --bg-pill: #e7e7e3;
+  --bg-badge: #1c1c1b;
+  --border-hairline: rgba(0, 0, 0, 0.08);
+  --border-strong: rgba(0, 0, 0, 0.16);
+  --text-primary: #111110;
+  --text-secondary: #575753;
+  --text-muted: #787872;
+  --cta-bg: #111110;
+  --cta-ink: #f4f4f2;
+  --monogram-bg: #111110;
+  --monogram-ink: #f4f4f2;
+  --accent-emerald: #16a34a;
+  --accent-emerald-ink: #ffffff;
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.08);
+  --shadow-dock: 0 10px 26px rgba(0, 0, 0, 0.12);
+  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 72%, rgba(0, 0, 0, 0.08));
+}
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+  overflow-x: clip;
+  background-color: var(--bg-canvas);
+  color: var(--text-primary);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+  overscroll-behavior-y: none;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 2px;
+}
+
+.font-mono-num {
+  font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-variant-numeric: tabular-nums;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+.glass-pill {
+  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  border: 1px solid var(--border-hairline);
+}
+
+.card-elevation {
+  box-shadow: var(--shadow-card);
+}
+
+.dock-elevation {
+  box-shadow: var(--shadow-dock);
+}
+
+.surface-hero-apps {
+  background: var(--hero-apps);
+}
+
+.surface-hero-refs {
+  background: var(--hero-refs);
+}
+
+.surface-hero-profile {
+  background: var(--hero-profile);
+}
+
+.surface-card-fade {
+  background: var(--card-fade);
+}
+
+@keyframes sheetSlideUp {
+  from {
+    transform: translateY(100%);
+    opacity: 0.7;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+.animate-sheet-up {
+  animation: sheetSlideUp 240ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes popIn {
+  from {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+.animate-pop-in {
+  animation: popIn 170ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-sheet-up,
+  .animate-pop-in {
+    animation: none;
+  }
+}

@@ -1,0 +1,113 @@
+{
+  "internshala-aff5a48910:base": {
+    "value": {
+      "jobId": "internshala-aff5a48910",
+      "contacts": [
+        {
+          "name": "InstaWeb Labs Private Limited — HR / Talent Acquisition",
+          "role": "1 · HR / Senior Recruiter (Priority)",
+          "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=InstaWeb%20Labs%20Private%20Limited%20HR%20OR%20Talent%20Acquisition%20OR%20Recruiter"
+        },
+        {
+          "name": "InstaWeb Labs Private Limited — Founder / Co-Founder",
+          "role": "2 · Founder / Leadership",
+          "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=InstaWeb%20Labs%20Private%20Limited%20Founder%20OR%20Co-Founder%20OR%20CEO"
+        },
+        {
+          "name": "InstaWeb Labs Private Limited — CTO / Engineering Lead",
+          "role": "3 · Technical Hiring Manager",
+          "linkedinSearchUrl": "https://www.linkedin.com/search/results/people/?keywords=InstaWeb%20Labs%20Private%20Limited%20CTO%20OR%20Engineering%20Manager"
+        }
+      ],
+      "coldEmail": {
+        "subject": "Full Stack Development Application — Omkar Ishwar Patil (React, Node.js, Express)",
+        "body": "Hi InstaWeb Labs Private Limited Team,\n\nI just applied for the Full Stack Development role via Internshala and wanted to reach out directly.\n\nI'm a B.Tech Computer Engineering student at Fr. CRCE, Mumbai (CGPA 8.05 / 10.0) with hands-on experience shipping full-stack and AI products. Most relevant to this role:\n• FinSage (React, Node.js, Express, MongoDB): Built a cooperative Llama 3.1 multi-agent financial guidance council.\n• Finexa (Next.js, Prisma, PostgreSQL): Automated expense ingestion via Gemini OCR parsing (95% categorization accuracy).\n• Open Source (Apertre 3.0): Ranked Top 10 out of 7,000+ contributors through daily PR reviews and root-cause debugging.\n\nLive demos & portfolio: https://portfolio-op-blue.vercel.app/\n\nI'm available for a part-time / flexible internship schedule and can start immediately. Would love 10 minutes to discuss how I can contribute.\n\nBest regards,\nOmkar Ishwar Patil\n+91-9082876612 | omkarpatilop0826@gmail.com",
+        "mailtoUrl": "mailto:?subject=Full%20Stack%20Development%20Application%20%E2%80%94%20Omkar%20Ishwar%20Patil%20(React%2C%20Node.js%2C%20Express)&body=Hi%20InstaWeb%20Labs%20Private%20Limited%20Team%2C%0A%0AI%20just%20applied%20for%20the%20Full%20Stack%20Development%20role%20via%20Internshala%20and%20wanted%20to%20reach%20out%20directly.%0A%0AI'm%20a%20B.Tech%20Computer%20Engineering%20student%20at%20Fr.%20CRCE%2C%20Mumbai%20(CGPA%208.05%20%2F%2010.0)%20with%20hands-on%20experience%20shipping%20full-stack%20and%20AI%20products.%20Most%20relevant%20to%20this%20role%3A%0A%E2%80%A2%20FinSage%20(React%2C%20Node.js%2C%20Express%2C%20MongoDB)%3A%20Built%20a%20cooperative%20Llama%203.1%20multi-agent%20financial%20guidance%20council.%0A%E2%80%A2%20Finexa%20(Next.js%2C%20Prisma%2C%20PostgreSQL)%3A%20Automated%20expense%20ingestion%20via%20Gemini%20OCR%20parsing%20(95%25%20categorization%20accuracy).%0A%E2%80%A2%20Open%20Source%20(Apertre%203.0)%3A%20Ranked%20Top%2010%20out%20of%207%2C000%2B%20contributors%20through%20daily%20PR%20reviews%20and%20root-cause%20debugging.%0A%0ALive%20demos%20%26%20portfolio%3A%20https%3A%2F%2Fportfolio-op-blue.vercel.app%2F%0A%0AI'm%20available%20for%20a%20part-time%20%2F%20flexible%20internship%20schedule%20and%20can%20start%20immediately.%20Would%20love%2010%20minutes%20to%20discuss%20how%20I%20can%20contribute.%0A%0ABest%20regards%2C%0AOmkar%20Ishwar%20Patil%0A%2B91-9082876612%20%7C%20omkarpatilop0826%40gmail.com"
+      },
+      "linkedinDm": "Hi! I just applied for the Full Stack Development role at InstaWeb Labs Private Limited. I'm a CS undergrad in Mumbai who built FinSage (React, Node.js, Express) and ranked Top 10/7,000+ in Apertre 3.0 open-source. Live demos: https://portfolio-op-blue.vercel.app/ — would love to connect or be referred to the hiring team!",
+      "resumeFixes": [
+        "Move FinSage to Project #1 so your most relevant stack (React, Node.js, Express, MongoDB) is seen in the first 5 seconds.",
+        "Bold exact JD-matching verified skills in your Skills section: React, Node.js, PostgreSQL, MongoDB.",
+        "Keep your Apertre 3.0 Top 10 / 7,000+ contributor bullet prominent — it proves production PR review discipline with 0 full-time years required.",
+        "Highlight concrete AI metrics from your resume: Gemini OCR (95% accuracy), MultiOutput Random Forest (92% accuracy), and Gemini RAG / Llama 3.1 multi-agent pipelines."
+      ],
+      "autoFill": {
+        "fullName": "Omkar Ishwar Patil",
+        "email": "omkarpatilop0826@gmail.com",
+        "phone": "+91-9082876612",
+        "college": "Fr. Conceicao Rodrigues College of Engineering, Mumbai",
+        "degreeAndCgpa": "B.Tech in Computer Engineering (Aug 2024 – Present) | CGPA: 8.05 / 10.0",
+        "location": "Mumbai, India",
+        "portfolioUrl": "https://portfolio-op-blue.vercel.app/",
+        "availability": "Immediate · Part-Time / Flexible (20–25 hrs/week, IST evenings & weekends)",
+        "whyHireMe": "I'm a B.Tech Computer Engineering student at Fr. CRCE, Mumbai with hands-on experience shipping real products like FinSage (React, Node.js, Express, MongoDB) and Finexa. I ranked Top 10 out of 7,000+ contributors in Apertre 3.0 and won 3 hackathons, so I can contribute clean, tested PRs from week one.",
+        "topProjectPitch": "FinSage: Built a cooperative Llama 3.1 multi-agent financial guidance council; Logged real-time transactions via Twilio WhatsApp webhook with 5-min TTL OTP; Projected 10-year portfolio trajectories via custom simulation engine & Alpha Vantage API. Live demo on https://portfolio-op-blue.vercel.app/"
+      },
+      "generatedAt": "2026-12-04T15:14:29.725Z"
+    },
+    "expiresAt": 1796483669725
+  },
+  "linkedin-coder-fullstack-mumbai:base": {
+    "value": {
+      "jobId": "linkedin-coder-fullstack-mumbai",
+      "contacts": [
+        {
+          "name": "Rob Whiteley - Coder",
+          "role": "1 · HR / Talent Acquisition",
+          "linkedinSearchUrl": "https://www.linkedin.com/in/rwhiteley",
+          "sourceUrl": "https://www.linkedin.com/in/rwhiteley"
+        },
+        {
+          "name": "Chris Kent - Coder",
+          "role": "1 · HR / Talent Acquisition",
+          "linkedinSearchUrl": "https://www.linkedin.com/in/the-chris-kent",
+          "sourceUrl": "https://www.linkedin.com/in/the-chris-kent"
+        },
+        {
+          "name": "Head of Marketing at Coder Technologies",
+          "role": "1 · HR / Talent Acquisition",
+          "linkedinSearchUrl": "https://in.linkedin.com/in/coder-technologies-bb6503384",
+          "sourceUrl": "https://in.linkedin.com/in/coder-technologies-bb6503384"
+        },
+        {
+          "name": "Chris Kent - Coder",
+          "role": "1 · HR / Talent Acquisition",
+          "linkedinSearchUrl": "https://www.linkedin.com/in/the-chris-kent",
+          "sourceUrl": "https://www.linkedin.com/in/the-chris-kent"
+        },
+        {
+          "name": "Rob Whiteley - Coder",
+          "role": "2 · Founder / CTO / Eng Lead",
+          "linkedinSearchUrl": "https://www.linkedin.com/in/rwhiteley",
+          "sourceUrl": "https://www.linkedin.com/in/rwhiteley"
+        }
+      ],
+      "coldEmail": {
+        "subject": "Full-Stack Developer Intern / Fresher Application — Omkar Ishwar Patil (React, Node.js, Express)",
+        "body": "Hi Coder Technologies Team,\n\nI just applied for the Full-Stack Developer Intern / Fresher role via LinkedIn Hidden and wanted to reach out directly.\n\nI'm a B.Tech Computer Engineering student at Fr. CRCE, Mumbai (CGPA 8.05 / 10.0) with hands-on experience shipping full-stack and AI products. Most relevant to this role:\n• Sahaya.AI (React, Node.js, Express, Supabase): Predicted study hour allocation with 92% accuracy using MultiOutput Random Forest.\n• Finexa (Next.js, Prisma, PostgreSQL): Automated expense ingestion via Gemini OCR parsing (95% categorization accuracy).\n• Open Source (Apertre 3.0): Ranked Top 10 out of 7,000+ contributors through daily PR reviews and root-cause debugging.\n\nLive demos & portfolio: https://portfolio-op-blue.vercel.app/\n\nI'm available for a part-time / flexible internship schedule and can start immediately. Would love 10 minutes to discuss how I can contribute.\n\nBest regards,\nOmkar Ishwar Patil\n+91-9082876612 | omkarpatilop0826@gmail.com",
+        "mailtoUrl": "mailto:?subject=Full-Stack%20Developer%20Intern%20%2F%20Fresher%20Application%20%E2%80%94%20Omkar%20Ishwar%20Patil%20(React%2C%20Node.js%2C%20Express)&body=Hi%20Coder%20Technologies%20Team%2C%0A%0AI%20just%20applied%20for%20the%20Full-Stack%20Developer%20Intern%20%2F%20Fresher%20role%20via%20LinkedIn%20Hidden%20and%20wanted%20to%20reach%20out%20directly.%0A%0AI'm%20a%20B.Tech%20Computer%20Engineering%20student%20at%20Fr.%20CRCE%2C%20Mumbai%20(CGPA%208.05%20%2F%2010.0)%20with%20hands-on%20experience%20shipping%20full-stack%20and%20AI%20products.%20Most%20relevant%20to%20this%20role%3A%0A%E2%80%A2%20Sahaya.AI%20(React%2C%20Node.js%2C%20Express%2C%20Supabase)%3A%20Predicted%20study%20hour%20allocation%20with%2092%25%20accuracy%20using%20MultiOutput%20Random%20Forest.%0A%E2%80%A2%20Finexa%20(Next.js%2C%20Prisma%2C%20PostgreSQL)%3A%20Automated%20expense%20ingestion%20via%20Gemini%20OCR%20parsing%20(95%25%20categorization%20accuracy).%0A%E2%80%A2%20Open%20Source%20(Apertre%203.0)%3A%20Ranked%20Top%2010%20out%20of%207%2C000%2B%20contributors%20through%20daily%20PR%20reviews%20and%20root-cause%20debugging.%0A%0ALive%20demos%20%26%20portfolio%3A%20https%3A%2F%2Fportfolio-op-blue.vercel.app%2F%0A%0AI'm%20available%20for%20a%20part-time%20%2F%20flexible%20internship%20schedule%20and%20can%20start%20immediately.%20Would%20love%2010%20minutes%20to%20discuss%20how%20I%20can%20contribute.%0A%0ABest%20regards%2C%0AOmkar%20Ishwar%20Patil%0A%2B91-9082876612%20%7C%20omkarpatilop0826%40gmail.com"
+      },
+      "linkedinDm": "Hi! I just applied for the Full-Stack Developer Intern / Fresher role at Coder Technologies. I'm a CS undergrad in Mumbai who built Sahaya.AI (React, Node.js, Express) and ranked Top 10/7,000+ in Apertre 3.0 open-source. Live demos: https://portfolio-op-blue.vercel.app/ — would love to connect or be referred to the hiring team!",
+      "resumeFixes": [
+        "Move Sahaya.AI to Project #1 so your most relevant stack (React, Node.js, Express, Supabase) is seen in the first 5 seconds.",
+        "Bold exact JD-matching verified skills in your Skills section: React, Node.js, Next.js.",
+        "Keep your Apertre 3.0 Top 10 / 7,000+ contributor bullet prominent — it proves production PR review discipline with 0 full-time years required.",
+        "Highlight concrete AI metrics from your resume: Gemini OCR (95% accuracy), MultiOutput Random Forest (92% accuracy), and Gemini RAG / Llama 3.1 multi-agent pipelines."
+      ],
+      "autoFill": {
+        "fullName": "Omkar Ishwar Patil",
+        "email": "omkarpatilop0826@gmail.com",
+        "phone": "+91-9082876612",
+        "college": "Fr. Conceicao Rodrigues College of Engineering, Mumbai",
+        "degreeAndCgpa": "B.Tech in Computer Engineering (Aug 2024 – Present) | CGPA: 8.05 / 10.0",
+        "location": "Mumbai, India",
+        "portfolioUrl": "https://portfolio-op-blue.vercel.app/",
+        "availability": "Immediate · Part-Time / Flexible (20–25 hrs/week, IST evenings & weekends)",
+        "whyHireMe": "I'm a B.Tech Computer Engineering student at Fr. CRCE, Mumbai with hands-on experience shipping real products like Sahaya.AI (React, Node.js, Express, Supabase) and Finexa. I ranked Top 10 out of 7,000+ contributors in Apertre 3.0 and won 3 hackathons, so I can contribute clean, tested PRs from week one.",
+        "topProjectPitch": "Sahaya.AI: Predicted study hour allocation with 92% accuracy using MultiOutput Random Forest; Engineered real-time collaborative coding lobby with WebRTC/Socket.io and Node.js vm isolation; Built a Gemini RAG pipeline ingesting PDFs & YouTube links into structured learning modules. Live demo on https://portfolio-op-blue.vercel.app/"
+      },
+      "generatedAt": "2026-12-04T15:26:52.364Z"
+    },
+    "expiresAt": 1796484412366
+  }
+}
