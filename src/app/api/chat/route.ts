@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { loadJobs, loadProfile } from "@/lib/storage";
 import { checkRateLimit, getClientKey } from "@/lib/guard";
 
@@ -19,8 +20,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Empty message" }, { status: 400 });
     }
 
-    const jobs = loadJobs();
-    const profile = loadProfile();
+    const { userId } = await auth();
+    const jobs = loadJobs(userId);
+    const profile = loadProfile(userId);
     const lower = message.toLowerCase();
 
     // Optional live Gemini API if user adds GEMINI_API_KEY in .env.local

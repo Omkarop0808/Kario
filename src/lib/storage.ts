@@ -4,20 +4,32 @@ import { CandidateProfile, JobCard } from "./types";
 import { DEFAULT_PROFILE, sortJobs } from "./profile";
 import { SEED_JOBS } from "./seed-jobs";
 
-function getDataDir(): string {
-  const localDir = path.join(process.cwd(), "data");
+function safeUserKey(userId?: string | null): string {
+  if (!userId) return "default";
+  return userId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "default";
+}
+
+function getDataDir(userId?: string | null): string {
+  const userKey = safeUserKey(userId);
+  const localDir =
+    userKey === "default"
+      ? path.join(process.cwd(), "data")
+      : path.join(process.cwd(), "data", "users", userKey);
   try {
     if (!fs.existsSync(localDir)) fs.mkdirSync(localDir, { recursive: true });
     return localDir;
   } catch {
-    const tmpDir = path.join("/tmp", "intern-radar-data");
+    const tmpDir =
+      userKey === "default"
+        ? path.join("/tmp", "intern-radar-data")
+        : path.join("/tmp", "intern-radar-data", "users", userKey);
     if (!fs.existsSync(tmpDir)) fs.mkdirSync(tmpDir, { recursive: true });
     return tmpDir;
   }
 }
 
-export function loadJobs(): JobCard[] {
-  const file = path.join(getDataDir(), "jobs.json");
+export function loadJobs(userId?: string | null): JobCard[] {
+  const file = path.join(getDataDir(userId), "jobs.json");
   try {
     if (fs.existsSync(file)) {
       const raw = fs.readFileSync(file, "utf-8");
@@ -29,12 +41,12 @@ export function loadJobs(): JobCard[] {
   } catch {
     // fall through to seed
   }
-  saveJobs(SEED_JOBS);
+  saveJobs(SEED_JOBS, userId);
   return sortJobs(SEED_JOBS);
 }
 
-export function saveJobs(jobs: JobCard[]): void {
-  const file = path.join(getDataDir(), "jobs.json");
+export function saveJobs(jobs: JobCard[], userId?: string | null): void {
+  const file = path.join(getDataDir(userId), "jobs.json");
   try {
     fs.writeFileSync(file, JSON.stringify(sortJobs(jobs), null, 2), "utf-8");
   } catch {
@@ -42,7 +54,10 @@ export function saveJobs(jobs: JobCard[]): void {
   }
 }
 
-export function mergeJobs(existing: JobCard[], incoming: JobCard[]): { merged: JobCard[]; addedCount: number } {
+export function mergeJobs(
+  existing: JobCard[],
+  incoming: JobCard[]
+): { merged: JobCard[]; addedCount: number } {
   const byUrl = new Map<string, JobCard>();
   for (const job of existing) {
     byUrl.set(job.applyUrl.toLowerCase(), job);
@@ -58,8 +73,8 @@ export function mergeJobs(existing: JobCard[], incoming: JobCard[]): { merged: J
   return { merged: sortJobs(Array.from(byUrl.values())), addedCount };
 }
 
-export function loadProfile(): CandidateProfile {
-  const file = path.join(getDataDir(), "profile.json");
+export function loadProfile(userId?: string | null): CandidateProfile {
+  const file = path.join(getDataDir(userId), "profile.json");
   try {
     if (fs.existsSync(file)) {
       const raw = fs.readFileSync(file, "utf-8");
@@ -71,8 +86,8 @@ export function loadProfile(): CandidateProfile {
   return DEFAULT_PROFILE;
 }
 
-export function saveProfile(profile: CandidateProfile): void {
-  const file = path.join(getDataDir(), "profile.json");
+export function saveProfile(profile: CandidateProfile, userId?: string | null): void {
+  const file = path.join(getDataDir(userId), "profile.json");
   try {
     fs.writeFileSync(file, JSON.stringify(profile, null, 2), "utf-8");
   } catch {

@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useRef, useState } from "react";
+import { SignedIn, SignedOut, SignInButton, UserButton, useUser } from "@clerk/nextjs";
 import {
   Briefcase,
   Calendar,
@@ -69,6 +70,7 @@ const MINI_THUMBS = [
 ];
 
 export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppProps) {
+  const { user } = useUser();
   const [jobs, setJobs] = useState<JobCard[]>(initialJobs);
   const [profile, setProfile] = useState<CandidateProfile>(initialProfile);
   const [theme, setTheme] = useState<"dark" | "light">("dark");
@@ -800,9 +802,24 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
         {/* ================= PROFILE TAB ================= */}
         {activeTab === "profile" && (
           <main className="flex-1 px-4 pt-6 pb-8 space-y-5">
-            <h1 className="text-center text-[18px] font-semibold">Profile</h1>
+            <div className="flex items-center justify-between">
+              <h1 className="text-[18px] font-semibold">Profile</h1>
+              <SignedIn>
+                <UserButton />
+              </SignedIn>
+              <SignedOut>
+                <SignInButton mode="modal">
+                  <button
+                    type="button"
+                    className="h-9 px-4 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-xs font-semibold cursor-pointer"
+                  >
+                    Sign in
+                  </button>
+                </SignInButton>
+              </SignedOut>
+            </div>
 
-            {/* Atmospheric Omkar Identity Card (Exact Hopin Profile Card) */}
+            {/* Atmospheric Identity Card */}
             <div className="rounded-[24px] border border-[var(--border-hairline)] p-5 h-44 flex flex-col justify-between relative overflow-hidden surface-hero-profile">
               <div className="flex items-center justify-end gap-1.5 text-white/90 font-semibold text-sm">
                 <Radar className="w-4 h-4 text-emerald-400" />
@@ -810,8 +827,12 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
               </div>
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-[26px] font-semibold text-white leading-none">Omkar</h2>
-                  <p className="text-[11px] text-white/70 mt-1.5">Fr. CRCE Mumbai · CGPA 8.05</p>
+                  <h2 className="text-[26px] font-semibold text-white leading-none">
+                    {user?.firstName || "Omkar"}
+                  </h2>
+                  <p className="text-[11px] text-white/70 mt-1.5">
+                    {user?.primaryEmailAddress?.emailAddress || "Fr. CRCE Mumbai · CGPA 8.05"}
+                  </p>
                 </div>
                 <div className="text-right text-[12px] text-white/85 leading-snug font-medium">
                   <p>AI Engineering</p>

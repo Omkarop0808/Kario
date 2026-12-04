@@ -1,6 +1,7 @@
 import fs from "fs";
 import path from "path";
 import { NextRequest, NextResponse } from "next/server";
+import { auth } from "@clerk/nextjs/server";
 import { loadJobs, loadProfile, saveJobs, saveProfile } from "@/lib/storage";
 import { scoreOpportunity, sortJobs } from "@/lib/profile";
 import { checkRateLimit, getClientKey } from "@/lib/guard";
@@ -85,7 +86,8 @@ export async function POST(req: NextRequest) {
       return new RegExp(`\\b${escaped}\\b`, "i").test(rawText);
     });
 
-    const currentProfile = loadProfile();
+    const { userId } = await auth();
+    const currentProfile = loadProfile(userId);
     const mergedSkills =
       detectedSkills.length >= 3
         ? Array.from(new Set([...detectedSkills, ...currentProfile.skills])).slice(0, 28)
@@ -97,9 +99,9 @@ export async function POST(req: NextRequest) {
       resumeFileName: safeName,
       resumeUpdatedAt: new Date().toISOString(),
     };
-    saveProfile(updatedProfile);
+    saveProfile(updatedProfile, userId);
 
-    const jobs = loadJobs();
+    const jobs = loadJobs(userId);
     const rescored = sortJobs(
       jobs.map((job) => {
         const { fitScore, matchReason, tags } = scoreOpportunity(
@@ -112,7 +114,7 @@ export async function POST(req: NextRequest) {
         return { ...job, fitScore, matchReason, tags: tags.length > 0 ? tags : job.tags };
       })
     );
-    saveJobs(rescored);
+    saveJobs(rescored, userId);
 
     return NextResponse.json({
       ok: true,
