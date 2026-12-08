@@ -602,7 +602,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
             </header>
 
             {/* Main Swipe Stream */}
-            <main className="flex-1 px-4 pt-1 pb-24 space-y-4">
+            <main className="flex-1 px-4 pt-2 pb-44 space-y-3.5">
               {/* History & Date Pill + Prominent Clerk Sign-In when Signed Out */}
               {isLoaded && !isSignedIn && (
                 <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3.5 py-2.5 flex items-center justify-between gap-2.5">
@@ -625,16 +625,15 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 </div>
               )}
 
-              {/* Dedicated Fresh Today Panel (All · 24h · 12h · Just now + 1-tap Fetch Today) */}
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 space-y-2">
+              {/* Dedicated Fresh Today Bar (All, 24h, 12h, Just now + 1-tap Fetch Today) */}
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 space-y-1.5">
                 <div className="flex items-center justify-between gap-2 px-1">
-                  <div className="flex items-center gap-1.5 min-w-0">
-                    <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] shrink-0" />
+                  <div className="flex items-center gap-2 min-w-0">
                     <span className="text-xs font-medium text-[var(--text-primary)] truncate">
                       Fresh Today
                     </span>
-                    <span className="text-[11px] text-[var(--text-muted)] font-mono-num">
-                      · {freshCounts.h24} in 24h
+                    <span className="text-[11px] text-[var(--accent-emerald)] font-mono-num">
+                      {freshCounts.h24} in 24h
                     </span>
                   </div>
                   <button
@@ -661,9 +660,9 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                       key={key}
                       type="button"
                       onClick={() => setFreshWindow(key)}
-                      className={`py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer truncate px-1 ${
+                      className={`py-1 rounded-full text-[10.5px] font-medium transition-colors cursor-pointer truncate px-1 ${
                         freshWindow === key
-                          ? "bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold"
+                          ? "bg-[var(--bubble-user-bg)] text-[var(--bubble-user-ink)] font-semibold"
                           : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
                       }`}
                     >
@@ -712,13 +711,13 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 onOpenReferrals={(job) => setReviewTarget({ job, mode: "referral" })}
               />
 
-              {/* ChatGPT-Style Conversational Panel (Kairo Left · User Right) */}
-              <section className="pt-2 space-y-3">
+              {/* WhatsApp-Style Chat Thread (Kairo Left · You Right in Deep Emerald) */}
+              <section className="pt-2 space-y-2.5">
                 <div className="flex items-center justify-between px-0.5">
-                  <div className="flex items-center gap-2">
+                  <div className="flex items-center gap-1.5">
                     <img src="/icon.svg" alt="Kairo" className="w-4 h-4 rounded-[4px]" />
                     <span className="text-xs font-medium text-[var(--text-secondary)]">
-                      Kairo Assistant
+                      Kairo chat
                     </span>
                   </div>
                   {chatMessages.length > 0 && (
@@ -751,41 +750,45 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                     ))}
                   </div>
                 ) : (
-                  <div className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 space-y-3">
+                  <div className="space-y-3">
                     {chatMessages.map((m) =>
                       m.sender === "user" ? (
-                        <div key={m.id} className="flex justify-end">
-                          <div className="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[13px] font-medium leading-relaxed whitespace-pre-line">
+                        <div key={m.id} className="flex flex-col items-end gap-0.5">
+                          <span className="text-[10px] text-[var(--text-muted)] pr-1">You</span>
+                          <div className="max-w-[78%] px-3.5 py-2 rounded-2xl rounded-br-[4px] bg-[var(--bubble-user-bg)] text-[var(--bubble-user-ink)] text-[13px] font-medium leading-relaxed whitespace-pre-line">
                             {m.text}
                           </div>
                         </div>
                       ) : (
-                        <div key={m.id} className="flex items-start gap-2.5 justify-start">
+                        <div key={m.id} className="flex items-end gap-2 justify-start">
                           <img
                             src="/icon.svg"
                             alt="Kairo"
-                            className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mt-0.5"
+                            className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mb-0.5"
                           />
-                          <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
-                            {m.text}
+                          <div className="flex flex-col items-start gap-0.5 max-w-[82%] min-w-0">
+                            <span className="text-[10px] text-[var(--text-muted)] pl-1">Kairo</span>
+                            <div className="px-3.5 py-2.5 rounded-2xl rounded-bl-[4px] bg-[var(--bubble-bot-bg)] border border-[var(--bubble-bot-border)] text-[13px] text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
+                              {m.text}
+                            </div>
                           </div>
                         </div>
                       )
                     )}
                     {chatLoading && (
-                      <div className="flex items-start gap-2.5 justify-start">
+                      <div className="flex items-end gap-2 justify-start">
                         <img
                           src="/icon.svg"
                           alt="Kairo"
-                          className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mt-0.5"
+                          className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mb-0.5"
                         />
-                        <div className="px-3.5 py-2 rounded-2xl rounded-tl-sm bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] inline-flex items-center gap-2">
-                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--text-primary)]" />
+                        <div className="px-3.5 py-2 rounded-2xl rounded-bl-[4px] bg-[var(--bubble-bot-bg)] border border-[var(--bubble-bot-border)] text-xs text-[var(--text-secondary)] inline-flex items-center gap-2">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--accent-emerald)]" />
                           Thinking…
                         </div>
                       </div>
                     )}
-                    <div ref={chatEndRef} />
+                    <div ref={chatEndRef} className="h-2" />
                   </div>
                 )}
               </section>

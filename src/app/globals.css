@@ -1,56 +1,70 @@
-/* hallmark · v2.0.0 · theme: obsidian-studio · scope: app · posture: restrained · signature: stacked-swipe-deck */
-/* critique: warm obsidian surfaces with hairline elevation, zero neon gradients, sentence-case typography, and Apple-quiet pill chrome */
+/* Hallmark v2.0.0 | theme: pine-studio | scope: app | posture: restrained | signature: left-aligned-swipe-deck */
+/* critique: deep charcoal-pine surfaces with botanical emerald outgoing bubbles, warm ivory primary actions, compact left-aligned cards, and zero neon slop */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #111110;
-  --bg-surface: #1c1c1b;
-  --bg-elevated: #242422;
-  --bg-pill: #2e2e2b;
-  --bg-badge: #3a3a37;
-  --border-hairline: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.16);
-  --text-primary: #f4f4f2;
-  --text-secondary: #a1a19a;
-  --text-muted: #767670;
-  --cta-bg: #f4f4f2;
-  --cta-ink: #111110;
-  --monogram-bg: #f4f4f2;
-  --monogram-ink: #111110;
-  --accent-emerald: #22c55e;
-  --accent-emerald-ink: #052e16;
-  --shadow-card: 0 22px 48px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-dock: 0 14px 34px rgba(0, 0, 0, 0.45);
-  --hero-apps: linear-gradient(135deg, #4b4b48 0%, #2d2d2b 65%, #1c1c1b 100%);
-  --hero-refs: linear-gradient(135deg, #424542 0%, #292b29 65%, #1c1c1b 100%);
-  --hero-profile: linear-gradient(150deg, #5d5950 0%, #383631 48%, #1d1d1b 100%);
-  --banner-0: linear-gradient(135deg, #d6d0c4 0%, #b8b2a6 45%, #8a857b 100%);
-  --banner-1: linear-gradient(135deg, #cbd2d4 0%, #9fa9ae 50%, #6d767c 100%);
-  --banner-2: linear-gradient(135deg, #d8cfc4 0%, #b5a796 50%, #7d7063 100%);
-  --banner-3: linear-gradient(135deg, #cfd4cc 0%, #9aa396 50%, #697367 100%);
-  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 72%, rgba(0, 0, 0, 0.16));
+  --bg-canvas: #0d100f;
+  --bg-surface: #151a18;
+  --bg-elevated: #1c2320;
+  --bg-pill: #252e2a;
+  --bg-badge: #2c3732;
+  --border-hairline: rgba(226, 238, 232, 0.09);
+  --border-strong: rgba(226, 238, 232, 0.19);
+  --text-primary: #f1f5f2;
+  --text-secondary: #9ca9a2;
+  --text-muted: #6e7b74;
+  --cta-bg: #ebf2ee;
+  --cta-ink: #0d100f;
+  --monogram-bg: #ebf2ee;
+  --monogram-ink: #0d100f;
+  --accent-emerald: #34d399;
+  --accent-emerald-ink: #052e1e;
+  --accent-amber: #e5b567;
+  --bubble-user-bg: #1b5e47;
+  --bubble-user-ink: #f2faf6;
+  --bubble-bot-bg: #19201d;
+  --bubble-bot-border: rgba(154, 194, 175, 0.16);
+  --shadow-card: 0 18px 40px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+  --shadow-dock: 0 12px 30px rgba(0, 0, 0, 0.48);
+  --hero-apps: linear-gradient(135deg, #2d3b35 0%, #1d2622 65%, #151a18 100%);
+  --hero-refs: linear-gradient(135deg, #243831 0%, #192622 65%, #151a18 100%);
+  --hero-profile: linear-gradient(150deg, #35423c 0%, #212a26 50%, #151a18 100%);
+  --banner-0: linear-gradient(135deg, #2b443b 0%, #1f332c 55%, #151a18 100%);
+  --banner-1: linear-gradient(135deg, #2c3c42 0%, #1f2b30 55%, #151a18 100%);
+  --banner-2: linear-gradient(135deg, #423a2f 0%, #2c2720 55%, #151a18 100%);
+  --banner-3: linear-gradient(135deg, #314034 0%, #222e25 55%, #151a18 100%);
+  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 76%, rgba(0, 0, 0, 0.12));
 }
 
 [data-theme="light"] {
-  --bg-canvas: #f5f5f3;
+  --bg-canvas: #f4f6f4;
   --bg-surface: #ffffff;
-  --bg-elevated: #f0f0ed;
-  --bg-pill: #e7e7e3;
-  --bg-badge: #1c1c1b;
-  --border-hairline: rgba(0, 0, 0, 0.08);
-  --border-strong: rgba(0, 0, 0, 0.16);
-  --text-primary: #111110;
-  --text-secondary: #575753;
-  --text-muted: #787872;
-  --cta-bg: #111110;
-  --cta-ink: #f4f4f2;
-  --monogram-bg: #111110;
-  --monogram-ink: #f4f4f2;
-  --accent-emerald: #16a34a;
+  --bg-elevated: #ecf0ed;
+  --bg-pill: #e1e8e4;
+  --bg-badge: #18201d;
+  --border-hairline: rgba(17, 24, 20, 0.09);
+  --border-strong: rgba(17, 24, 20, 0.18);
+  --text-primary: #111614;
+  --text-secondary: #535f59;
+  --text-muted: #76827c;
+  --cta-bg: #143d2e;
+  --cta-ink: #f4faf7;
+  --monogram-bg: #143d2e;
+  --monogram-ink: #f4faf7;
+  --accent-emerald: #15803d;
   --accent-emerald-ink: #ffffff;
-  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.08);
-  --shadow-dock: 0 10px 26px rgba(0, 0, 0, 0.12);
-  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 72%, rgba(0, 0, 0, 0.08));
+  --accent-amber: #a16207;
+  --bubble-user-bg: #165b43;
+  --bubble-user-ink: #ffffff;
+  --bubble-bot-bg: #ffffff;
+  --bubble-bot-border: rgba(17, 24, 20, 0.1);
+  --shadow-card: 0 10px 26px rgba(17, 24, 20, 0.08);
+  --shadow-dock: 0 10px 24px rgba(17, 24, 20, 0.12);
+  --banner-0: linear-gradient(135deg, #d7e6df 0%, #e8f0ec 65%, #ffffff 100%);
+  --banner-1: linear-gradient(135deg, #d8e3e8 0%, #eaf0f2 65%, #ffffff 100%);
+  --banner-2: linear-gradient(135deg, #e8e0d4 0%, #f2ece4 65%, #ffffff 100%);
+  --banner-3: linear-gradient(135deg, #dce6dc 0%, #ebf0eb 65%, #ffffff 100%);
+  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 76%, rgba(0, 0, 0, 0.05));
 }
 
 * {
@@ -94,7 +108,7 @@ textarea:focus-visible {
 }
 
 .glass-pill {
-  background: color-mix(in srgb, var(--bg-surface) 92%, transparent);
+  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
   border: 1px solid var(--border-hairline);
 }
 
