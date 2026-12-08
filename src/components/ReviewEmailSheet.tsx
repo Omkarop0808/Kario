@@ -190,9 +190,16 @@ export function ReviewEmailSheet({
                       href={c.linkedinSearchUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-pill)] text-xs font-medium text-[var(--text-primary)]"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-pill)] text-xs font-medium text-[var(--text-primary)] hover:opacity-90"
                     >
-                      LinkedIn
+                      {c.isDirectProfile ? (
+                        <>
+                          <span className="w-1.5 h-1.5 rounded-full bg-[var(--accent-emerald)]" />
+                          Profile
+                        </>
+                      ) : (
+                        "Search"
+                      )}
                       <ArrowUpRight className="w-3 h-3" strokeWidth={1.5} />
                     </a>
                   </div>

@@ -1,4 +1,12 @@
-export type Platform = "Internshala" | "LinkedIn Hidden" | "Wellfound" | "Company Careers";
+export type Platform =
+  | "Internshala"
+  | "LinkedIn Jobs"
+  | "LinkedIn Hidden"
+  | "Wellfound"
+  | "Foundit"
+  | "RemoteOK"
+  | "Remotive"
+  | "Company Careers";
 
 export type TrackerStatus = "new" | "saved" | "applied" | "emailed" | "interview" | "skipped";
 
@@ -56,6 +64,7 @@ export interface ContactLead {
   role: string;
   email?: string;
   linkedinSearchUrl: string;
+  isDirectProfile?: boolean;
   sourceUrl?: string;
 }
 

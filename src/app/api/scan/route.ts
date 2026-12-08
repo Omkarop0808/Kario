@@ -1,17 +1,30 @@
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@clerk/nextjs/server";
 import { loadJobs, loadProfile, mergeJobs, saveJobs } from "@/lib/storage";
-import { scanInternshala, scanLinkedInHidden } from "@/lib/scanners";
+import {
+  scanFoundit,
+  scanInternshala,
+  scanLinkedInHidden,
+  scanLinkedInJobs,
+  scanRemoteSites,
+} from "@/lib/scanners";
+import { isDisqualified } from "@/lib/profile";
 import { checkRateLimit, getCached, getClientKey, setCached, singleFlight } from "@/lib/guard";
 import { JobCard } from "@/lib/types";
 
-const SCAN_COOLDOWN_MS = 10 * 60 * 1000; // 10 minutes — prevents Firecrawl quota exhaustion
+const SCAN_COOLDOWN_MS = 5 * 60 * 1000; // 5 minutes cooldown
 
 interface ScanResponse {
   ok: boolean;
   cached?: boolean;
   scannedAt: string;
-  sources: { internshala: number; linkedinHidden: number };
+  sources: {
+    internshala: number;
+    linkedinJobs: number;
+    linkedinHidden: number;
+    foundit: number;
+    remoteSites: number;
+  };
   addedCount: number;
   total: number;
   jobs: JobCard[];
@@ -19,22 +32,41 @@ interface ScanResponse {
 
 async function executeScan(userId: string | null, force = false): Promise<ScanResponse> {
   if (!force) {
-    const recent = getCached<ScanResponse>("scan", "latest");
+    const recent = getCached<ScanResponse>("scan", "v2:latest");
     if (recent) {
       return { ...recent, cached: true, jobs: await loadJobs(userId) };
     }
   }
 
-  return singleFlight("live-scan", async () => {
+  return singleFlight("live-scan-v2", async () => {
     const [profile, existing] = await Promise.all([loadProfile(userId), loadJobs(userId)]);
 
-    const [internshalaJobs, linkedinJobs] = await Promise.all([
-      scanInternshala(profile),
-      scanLinkedInHidden(profile),
-    ]);
+    const [internshalaJobs, linkedinJobs, linkedinHidden, founditJobs, remoteJobs] =
+      await Promise.all([
+        scanInternshala(profile),
+        scanLinkedInJobs(profile),
+        scanLinkedInHidden(profile),
+        scanFoundit(profile),
+        scanRemoteSites(profile),
+      ]);
 
-    const incoming = [...internshalaJobs, ...linkedinJobs];
-    const { merged, addedCount } = mergeJobs(existing, incoming);
+    // Prune any previously saved irrelevant/disqualified roles (e.g., Investment Research)
+    const cleanedExisting = existing.filter(
+      (j) =>
+        j.status === "applied" ||
+        j.status === "emailed" ||
+        j.status === "interview" ||
+        !isDisqualified(j.title, j.company, j.snippet || "", j.stipend, profile.preferences)
+    );
+
+    const incoming = [
+      ...internshalaJobs,
+      ...linkedinJobs,
+      ...linkedinHidden,
+      ...founditJobs,
+      ...remoteJobs,
+    ];
+    const { merged, addedCount } = mergeJobs(cleanedExisting, incoming);
     await saveJobs(merged, userId);
 
     const payload: ScanResponse = {
@@ -43,14 +75,17 @@ async function executeScan(userId: string | null, force = false): Promise<ScanRe
       scannedAt: new Date().toISOString(),
       sources: {
         internshala: internshalaJobs.length,
-        linkedinHidden: linkedinJobs.length,
+        linkedinJobs: linkedinJobs.length,
+        linkedinHidden: linkedinHidden.length,
+        foundit: founditJobs.length,
+        remoteSites: remoteJobs.length,
       },
       addedCount,
       total: merged.length,
       jobs: merged,
     };
 
-    setCached("scan", "latest", payload, SCAN_COOLDOWN_MS);
+    setCached("scan", "v2:latest", payload, SCAN_COOLDOWN_MS);
     return payload;
   });
 }
@@ -66,7 +101,8 @@ export async function POST(req: NextRequest) {
   }
   try {
     const { userId } = await auth();
-    const result = await executeScan(userId, false);
+    const force = req.nextUrl.searchParams.get("force") === "1";
+    const result = await executeScan(userId, force);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(
@@ -77,7 +113,6 @@ export async function POST(req: NextRequest) {
 }
 
 export async function GET(req: NextRequest) {
-  // Optional CRON_SECRET guard for Vercel Cron
   const cronSecret = process.env.CRON_SECRET;
   const authHeader = req.headers.get("authorization");
   const isCron = req.nextUrl.searchParams.get("cron") === "1";

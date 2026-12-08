@@ -146,28 +146,47 @@ export function isDisqualified(
   stipend: string,
   prefs = DEFAULT_PROFILE.preferences
 ): boolean {
+  const titleLower = title.toLowerCase();
   const hay = `${title} ${company} ${snippet} ${stipend}`.toLowerCase();
 
-  // Always drop non-tech / unrelated roles
+  // 1. Strictly drop non-tech / finance / investment / sales / marketing / HR / ops roles
   if (
-    /\b(video editing|videography|content writing|sales intern|hr intern|marketing intern|business development|telecalling|wordpress|graphic design|data entry|anchoring)\b/i.test(
-      title
+    /\b(investment research|equity research|market research|financial research|financial analyst|finance intern|investment banking|wealth management|portfolio management|chartered accountant|accounting|taxation|audit intern|brokerage|insurance|real estate|video editing|videography|content writing|copywriting|blog writing|sales intern|inside sales|hr intern|human resources|talent acquisition|recruitment intern|marketing intern|digital marketing|social media|seo intern|business development|bde|telecalling|customer support|operations intern|supply chain|logistics|wordpress|shopify|graphic design|data entry|anchoring|campus ambassador|fundraising|legal intern|law intern|psychology|counseling|teaching|tutoring|subject matter expert|public relations|event management)\b/i.test(
+      titleLower
     )
   ) {
     return true;
   }
 
-  // Always drop paid training scams & non-India-only posts
-  if (/\b(training program|pay to join|registration fee|lahore|pakistan|us citizens? only)\b/i.test(hay)) {
+  // 2. Positive tech/engineering/AI relevance gate — MUST relate to Omkar's CS / AI / SWE resume
+  const hasTechSignal =
+    /\b(software|developer|development|engineer|engineering|sde|swe|full[\s-]?stack|front[\s-]?end|back[\s-]?end|react|next\.?js|node\.?js|mern|mean|python|java\b|typescript|javascript|ai\b|artificial intelligence|ai agent|agentic|multi-agent|genai|generative ai|llm|rag|machine learning|ml\b|deep learning|nlp|computer vision|data science|data analyst|fastapi|django|flask|web dev|web developer|app dev|mobile dev|cloud|devops|automation|backend|frontend|api|postgres|postgresql|supabase|mongodb|prisma|coding|programming|tech intern|technical intern)\b/i.test(
+      `${titleLower} ${snippet.toLowerCase().slice(0, 200)}`
+    );
+  if (!hasTechSignal) {
     return true;
   }
 
-  // Strictly 0 experience
-  if (prefs.strictZeroExp && /\b([1-9]\+?\s*years?|2\+\s*yrs|senior|staff engineer|tech lead)\b/i.test(hay)) {
+  // 3. Drop paid training scams, courses & non-India-only posts
+  if (
+    /\b(training program|pay to join|registration fee|course fee|bootcamp fee|lahore|karachi|pakistan|us citizens? only|uk citizens? only|must be based in (the )?us)\b/i.test(
+      hay
+    )
+  ) {
     return true;
   }
 
-  // Hide unpaid NGO volunteering
+  // 4. Strictly 0 experience / student-friendly
+  if (
+    prefs.strictZeroExp &&
+    /\b([2-9]\+?\s*years?|[2-9]\+?\s*yrs|senior\b|staff engineer|principal engineer|tech lead|engineering manager|director of)\b/i.test(
+      titleLower
+    )
+  ) {
+    return true;
+  }
+
+  // 5. Hide unpaid NGO volunteering
   if (
     prefs.hideUnpaidNgo &&
     /unpaid/i.test(hay) &&

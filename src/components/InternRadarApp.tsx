@@ -37,13 +37,16 @@ type MainTab = "home" | "applications" | "referrals" | "profile";
 type SubStatusTab = "ready" | "progress" | "sent";
 type FeedFilter =
   | "All"
+  | "AI / GenAI"
+  | "SWE / Full-Stack"
   | "Mumbai"
   | "Remote"
-  | "LinkedIn Hidden"
   | "Internshala"
+  | "LinkedIn Jobs"
+  | "LinkedIn Hidden"
   | "Wellfound"
-  | "AI / GenAI"
-  | "SWE / Full-Stack";
+  | "Foundit"
+  | "Remote Sites";
 
 interface ChatBubble {
   id: string;
@@ -53,13 +56,16 @@ interface ChatBubble {
 
 const FEED_FILTERS: FeedFilter[] = [
   "All",
-  "Mumbai",
-  "Remote",
-  "LinkedIn Hidden",
-  "Internshala",
-  "Wellfound",
   "AI / GenAI",
   "SWE / Full-Stack",
+  "Mumbai",
+  "Remote",
+  "Internshala",
+  "LinkedIn Jobs",
+  "LinkedIn Hidden",
+  "Wellfound",
+  "Foundit",
+  "Remote Sites",
 ];
 
 const MINI_THUMBS = [
@@ -96,7 +102,14 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
   const [chatInput, setChatInput] = useState("");
   const [chatLoading, setChatLoading] = useState(false);
   const [chatMessages, setChatMessages] = useState<ChatBubble[]>([]);
+  const chatEndRef = useRef<HTMLDivElement | null>(null);
   const [undoStack, setUndoStack] = useState<{ id: string; prevStatus: TrackerStatus }[]>([]);
+
+  useEffect(() => {
+    if (chatMessages.length > 0 || chatLoading) {
+      chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+    }
+  }, [chatMessages, chatLoading]);
   const [openedIds, setOpenedIds] = useState<Record<string, boolean>>({});
 
   // Applications & Referrals state
@@ -182,16 +195,16 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
   const handleScanNow = async () => {
     setScanning(true);
     setShowPlusMenu(false);
-    flashPill("Scanning Internshala & LinkedIn...");
+    flashPill("Scanning Internshala, LinkedIn, Foundit & Remote...");
     try {
-      const res = await fetch("/api/scan", { method: "POST" });
+      const res = await fetch("/api/scan?force=1", { method: "POST" });
       const data = await res.json();
       if (data?.ok && Array.isArray(data.jobs)) {
         setJobs(data.jobs);
         flashPill(
           data.addedCount > 0
-            ? `Added ${data.addedCount} new live roles`
-            : `All ${data.total} roles up to date`
+            ? `Added ${data.addedCount} new verified roles`
+            : `All ${data.total} verified roles up to date`
         );
       } else {
         flashPill("Live scan complete");
@@ -225,13 +238,14 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
     setChatLoading(true);
 
     const userMsg: ChatBubble = { id: `u-${Date.now()}`, sender: "user", text };
-    setChatMessages((prev) => [...prev.slice(-6), userMsg]);
+    const nextHistory = [...chatMessages.slice(-8), userMsg];
+    setChatMessages(nextHistory);
 
     try {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ message: text }),
+        body: JSON.stringify({ message: text, history: nextHistory.slice(-6) }),
       });
       const data = await res.json();
       const botMsg: ChatBubble = {
@@ -239,7 +253,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
         sender: "bot",
         text: data?.reply || "Updated your feed.",
       };
-      setChatMessages((prev) => [...prev.slice(-6), botMsg]);
+      setChatMessages((prev) => [...prev.slice(-11), botMsg]);
 
       if (data?.action?.type === "scan") {
         handleScanNow();
@@ -271,9 +285,13 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
       }
       if (filter === "Mumbai") return /mumbai|thane|navi mumbai|matunga/i.test(job.location);
       if (filter === "Remote") return /remote|work from home|wfh/i.test(job.location);
+      if (filter === "LinkedIn Jobs") return job.platform === "LinkedIn Jobs";
       if (filter === "LinkedIn Hidden") return job.platform === "LinkedIn Hidden";
       if (filter === "Internshala") return job.platform === "Internshala";
       if (filter === "Wellfound") return job.platform === "Wellfound";
+      if (filter === "Foundit") return job.platform === "Foundit";
+      if (filter === "Remote Sites")
+        return ["Wellfound", "RemoteOK", "Remotive", "Company Careers"].includes(job.platform);
       if (filter === "AI / GenAI")
         return /ai|genai|llm|agent|rag|ml/i.test(`${job.title} ${job.tags.join(" ")}`);
       if (filter === "SWE / Full-Stack")
@@ -358,7 +376,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
             <header className="sticky top-0 z-30 px-4 pt-3.5 pb-2.5 bg-[var(--bg-canvas)] border-b border-[var(--border-hairline)]">
               {showSearch ? (
                 <div className="flex items-center gap-2">
-                  <div className="flex-1 flex items-center gap-2 h-11 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)]">
+                  <div className="flex-1 flex items-center gap-2 h-11 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] focus-within:border-[var(--border-strong)] transition-colors">
                     <Search className="w-4 h-4 text-[var(--text-muted)] shrink-0" />
                     <input
                       type="text"
@@ -366,7 +384,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                       placeholder="Search roles, skills, Mumbai..."
-                      className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                      className="w-full bg-transparent text-sm text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none border-0"
                     />
                   </div>
                   <button
@@ -520,35 +538,83 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 onOpenReferrals={(job) => setReviewTarget({ job, mode: "referral" })}
               />
 
-              {/* Conversational Bubbles (Real /api/chat Copilot) */}
-              {(chatMessages.length > 0 || chatLoading) && (
-                <div className="space-y-2.5 pt-2">
-                  {chatMessages.map((m) => (
-                    <div
-                      key={m.id}
-                      className={`flex ${m.sender === "user" ? "justify-end" : "justify-start"}`}
+              {/* ChatGPT-Style Conversational Panel (Kairo Left · User Right) */}
+              <section className="pt-2 space-y-3">
+                <div className="flex items-center justify-between px-0.5">
+                  <div className="flex items-center gap-2">
+                    <img src="/icon.svg" alt="Kairo" className="w-4 h-4 rounded-[4px]" />
+                    <span className="text-xs font-medium text-[var(--text-secondary)]">
+                      Kairo Assistant
+                    </span>
+                  </div>
+                  {chatMessages.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => setChatMessages([])}
+                      className="text-[11px] text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer"
                     >
-                      <div
-                        className={`max-w-[88%] px-4 py-2.5 text-[13px] leading-relaxed whitespace-pre-line ${
-                          m.sender === "user"
-                            ? "rounded-3xl rounded-br-md bg-[var(--cta-bg)] text-[var(--cta-ink)] font-medium"
-                            : "rounded-3xl rounded-bl-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-primary)]"
-                        }`}
-                      >
-                        {m.text}
-                      </div>
-                    </div>
-                  ))}
-                  {chatLoading && (
-                    <div className="flex justify-start">
-                      <div className="px-4 py-2.5 rounded-3xl rounded-bl-md bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] inline-flex items-center gap-2">
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--text-primary)]" />
-                        Thinking…
-                      </div>
-                    </div>
+                      Clear chat
+                    </button>
                   )}
                 </div>
-              )}
+
+                {chatMessages.length === 0 && !chatLoading ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {[
+                      "Top AI Agent roles",
+                      "Best remote internships",
+                      "Draft a referral DM",
+                      "Scan all platforms now",
+                    ].map((prompt) => (
+                      <button
+                        key={prompt}
+                        type="button"
+                        onClick={() => handleSendChat(prompt)}
+                        className="px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11.5px] text-[var(--text-secondary)] hover:text-[var(--text-primary)] hover:border-[var(--border-strong)] transition-colors cursor-pointer"
+                      >
+                        {prompt}
+                      </button>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="rounded-[22px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3.5 space-y-3">
+                    {chatMessages.map((m) =>
+                      m.sender === "user" ? (
+                        <div key={m.id} className="flex justify-end">
+                          <div className="max-w-[82%] px-3.5 py-2 rounded-2xl rounded-br-sm bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[13px] font-medium leading-relaxed whitespace-pre-line">
+                            {m.text}
+                          </div>
+                        </div>
+                      ) : (
+                        <div key={m.id} className="flex items-start gap-2.5 justify-start">
+                          <img
+                            src="/icon.svg"
+                            alt="Kairo"
+                            className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mt-0.5"
+                          />
+                          <div className="flex-1 min-w-0 px-3.5 py-2.5 rounded-2xl rounded-tl-sm bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[13px] text-[var(--text-primary)] leading-relaxed whitespace-pre-line">
+                            {m.text}
+                          </div>
+                        </div>
+                      )
+                    )}
+                    {chatLoading && (
+                      <div className="flex items-start gap-2.5 justify-start">
+                        <img
+                          src="/icon.svg"
+                          alt="Kairo"
+                          className="w-6 h-6 rounded-full border border-[var(--border-hairline)] shrink-0 mt-0.5"
+                        />
+                        <div className="px-3.5 py-2 rounded-2xl rounded-tl-sm bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs text-[var(--text-secondary)] inline-flex items-center gap-2">
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-[var(--text-primary)]" />
+                          Thinking…
+                        </div>
+                      </div>
+                    )}
+                    <div ref={chatEndRef} />
+                  </div>
+                )}
+              </section>
             </main>
 
             {/* + Quick Action Popover with Real Change Resume Upload */}
@@ -629,13 +695,13 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 >
                   {showPlusMenu ? <X className="w-4 h-4" /> : <Plus className="w-5 h-5" />}
                 </button>
-                <div className="flex-1 h-11 rounded-full glass-pill px-4 flex items-center gap-2">
+                <div className="flex-1 h-11 rounded-full glass-pill px-4 flex items-center gap-2 focus-within:border-[var(--border-strong)] transition-colors">
                   <input
                     type="text"
                     value={chatInput}
                     onChange={(e) => setChatInput(e.target.value)}
-                    placeholder="Message Kairo"
-                    className="w-full bg-transparent text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] focus:outline-none"
+                    placeholder="Ask Kairo anything..."
+                    className="w-full bg-transparent text-[13.5px] text-[var(--text-primary)] placeholder:text-[var(--text-muted)] outline-none focus:outline-none border-0"
                   />
                   {chatInput.trim() && (
                     <button

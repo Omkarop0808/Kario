@@ -28,7 +28,7 @@ export async function POST(req: NextRequest) {
     if (!job) {
       return NextResponse.json({ error: "Job not found" }, { status: 404 });
     }
-    const cacheKey = `${job.id}:${profile.resumeUpdatedAt || "base"}`;
+    const cacheKey = `v2:${job.id}:${profile.resumeUpdatedAt || "base"}`;
     const cached = getCached<OutreachPack>("outreach", cacheKey);
 
     if (cached && !verifyLive) {

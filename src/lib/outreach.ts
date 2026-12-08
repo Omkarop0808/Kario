@@ -1,6 +1,29 @@
 import { CandidateProfile, ContactLead, JobCard, OutreachPack } from "./types";
 
-const FIRECRAWL_BASE = "https://api.firecrawl.dev/v1";
+const FIRECRAWL_BASE = "https://api.firecrawl.dev/v2";
+
+interface FirecrawlWebItem {
+  url?: string;
+  title?: string;
+  description?: string;
+}
+
+function extractV2Web(json: unknown): FirecrawlWebItem[] {
+  if (!json || typeof json !== "object") return [];
+  const data = (json as { data?: unknown }).data;
+  if (Array.isArray(data)) return data as FirecrawlWebItem[];
+  if (data && typeof data === "object" && Array.isArray((data as { web?: unknown }).web)) {
+    return (data as { web: FirecrawlWebItem[] }).web;
+  }
+  return [];
+}
+
+function normalizeLinkedInProfileUrl(raw: string): string | null {
+  if (!raw) return null;
+  const match = raw.match(/^https?:\/\/(?:[a-z]{2,3}\.)?linkedin\.com\/in\/([a-zA-Z0-9_%-]+)\/?/i);
+  if (!match) return null;
+  return `https://www.linkedin.com/in/${match[1]}`;
+}
 
 function pickBestProject(job: JobCard, profile: CandidateProfile) {
   const hay = `${job.title} ${job.company} ${job.snippet || ""} ${job.tags.join(" ")}`.toLowerCase();
@@ -15,33 +38,70 @@ function pickBestProject(job: JobCard, profile: CandidateProfile) {
 
 async function discoverContacts(job: JobCard): Promise<ContactLead[]> {
   const leads: ContactLead[] = [];
-  const cleanCompany = job.company.replace(/\(.*?\)/g, "").trim();
+  const seenProfiles = new Set<string>();
 
-  if (job.recruiterEmail) {
+  const cleanCompany = job.company.replace(/\(.*?\)/g, "").trim();
+  const viaMatch = job.company.match(/\(via\s+([^)]+)\)/i);
+  const posterName = viaMatch ? viaMatch[1].trim() : "";
+
+  // Extract poster's own LinkedIn profile handle directly from a LinkedIn post URL if present
+  if (/linkedin\.com\/posts\/([a-zA-Z0-9-]+)_/i.test(job.applyUrl)) {
+    const postAuthorSlug = job.applyUrl.match(/linkedin\.com\/posts\/([a-zA-Z0-9-]+)_/i)?.[1];
+    if (postAuthorSlug && postAuthorSlug.length >= 3) {
+      const directPosterUrl = `https://www.linkedin.com/in/${postAuthorSlug}`;
+      seenProfiles.add(directPosterUrl.toLowerCase());
+      leads.push({
+        name: posterName || postAuthorSlug.replace(/-/g, " "),
+        role: "1 · Hiring Post Author (Direct Profile)",
+        email: job.recruiterEmail,
+        linkedinSearchUrl: directPosterUrl,
+        isDirectProfile: true,
+        sourceUrl: job.applyUrl,
+      });
+    }
+  } else if (job.recruiterEmail) {
     leads.push({
-      name: `Hiring / HR Desk (${cleanCompany})`,
-      role: "1 · HR / Direct Listing Email",
+      name: `${cleanCompany} Hiring Desk`,
+      role: "1 · Direct Listing Email",
       email: job.recruiterEmail,
       linkedinSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-        `${cleanCompany} HR OR Talent Acquisition OR Recruiter`
+        `${cleanCompany} HR Recruiter`
       )}`,
+      isDirectProfile: false,
       sourceUrl: job.applyUrl,
     });
   }
 
   const key = process.env.FIRECRAWL_API_KEY;
-  if (key && cleanCompany && !/linkedin|remote tech team|mumbai startup/i.test(cleanCompany)) {
-    // Run 2 focused Firecrawl searches in parallel: (1) HR / Talent Acquisition, (2) Founders / CTO
-    const queries = [
-      {
-        tier: "1 · HR / Talent Acquisition",
-        q: `site:linkedin.com/in "${cleanCompany}" ("HR" OR "Human Resources" OR "Talent Acquisition" OR "Recruiter" OR "People")`,
-      },
-      {
-        tier: "2 · Founder / CTO / Eng Lead",
-        q: `site:linkedin.com/in "${cleanCompany}" ("Founder" OR "Co-Founder" OR "CEO" OR "CTO" OR "Engineering Manager")`,
-      },
-    ];
+  const isGenericCompany =
+    !cleanCompany ||
+    /^(linkedin|direct post|remote tech team|mumbai startup|internshala partner|startup team)/i.test(
+      cleanCompany
+    );
+
+  if (key && (!isGenericCompany || posterName)) {
+    const companyQueryName = cleanCompany.split("/")[0].trim();
+    const queries: { tier: string; q: string }[] = isGenericCompany
+      ? [
+          {
+            tier: "1 · Hiring Post Author",
+            q: `site:linkedin.com/in "${posterName}"`,
+          },
+        ]
+      : [
+          {
+            tier: "1 · HR / Talent Acquisition",
+            q: `site:linkedin.com/in "${companyQueryName}" ("HR" OR "Human Resources" OR "Talent Acquisition" OR "Recruiter" OR "People")`,
+          },
+          {
+            tier: "2 · Founder / Co-Founder",
+            q: `site:linkedin.com/in "${companyQueryName}" ("Founder" OR "Co-Founder" OR "CEO")`,
+          },
+          {
+            tier: "3 · CTO / Engineering Lead",
+            q: `site:linkedin.com/in "${companyQueryName}" ("CTO" OR "Engineering Manager" OR "Tech Lead" OR "Software Engineer")`,
+          },
+        ];
 
     await Promise.all(
       queries.map(async ({ tier, q }) => {
@@ -52,49 +112,56 @@ async function discoverContacts(job: JobCard): Promise<ContactLead[]> {
               Authorization: `Bearer ${key}`,
               "Content-Type": "application/json",
             },
-            body: JSON.stringify({ query: q, limit: 3 }),
+            body: JSON.stringify({ query: q, limit: 4 }),
           });
           if (!res.ok) return;
           const json = await res.json();
-          const items = Array.isArray(json?.data) ? json.data : [];
-          for (const item of items.slice(0, 3)) {
-            const desc = String(item.description || "");
+          const items = extractV2Web(json);
+
+          for (const item of items) {
+            const directProfileUrl = normalizeLinkedInProfileUrl(String(item.url || ""));
+            if (!directProfileUrl) continue;
+            const normKey = directProfileUrl.toLowerCase();
+            if (seenProfiles.has(normKey)) continue;
+
+            const desc = String(item.description || "").replace(/\s+/g, " ").trim();
             const rawTitle = String(item.title || "")
               .replace(/\s*[-|–]\s*LinkedIn.*$/i, "")
               .trim();
-            const emailMatch = desc.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
-            const isLinkedInProfile =
-              typeof item.url === "string" && /linkedin\.com\/in\//i.test(item.url);
+            if (!rawTitle) continue;
 
-            // Strictly verify the person actually belongs to THIS target company
-            const companyToken = cleanCompany.split(/[\s/,-]+/)[0]?.toLowerCase() || "";
-            const mentionsCompany =
-              companyToken.length >= 3 &&
-              `${rawTitle} ${desc}`.toLowerCase().includes(companyToken);
-
-            if (rawTitle && mentionsCompany) {
-              const inferredRole = /hr|human resources|talent|recruit|people/i.test(
-                `${rawTitle} ${desc}`
-              )
-                ? "1 · HR / Talent Acquisition"
-                : /founder|ceo/i.test(`${rawTitle} ${desc}`)
-                  ? "2 · Founder / Co-Founder"
-                  : /cto|engineering|tech lead/i.test(`${rawTitle} ${desc}`)
-                    ? "3 · CTO / Engineering Lead"
-                    : tier;
-
-              leads.push({
-                name: rawTitle.slice(0, 60),
-                role: inferredRole,
-                email: emailMatch ? emailMatch[0] : undefined,
-                linkedinSearchUrl: isLinkedInProfile
-                  ? item.url
-                  : `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-                      `${rawTitle} ${cleanCompany}`
-                    )}`,
-                sourceUrl: typeof item.url === "string" ? item.url : undefined,
-              });
+            // Verify this profile actually belongs to THIS company (or poster)
+            const targetToken = (isGenericCompany ? posterName : companyQueryName)
+              .split(/[\s/,-]+/)[0]
+              ?.toLowerCase();
+            const haystack = `${rawTitle} ${desc}`.toLowerCase();
+            if (targetToken && targetToken.length >= 3 && !haystack.includes(targetToken)) {
+              continue;
             }
+
+            // Split "Jane Doe - HR Manager at Company" into name + headline
+            const titleParts = rawTitle.split(/\s+[-–|]\s+/);
+            const personName = (titleParts[0] || rawTitle).trim().slice(0, 50);
+            const headline = titleParts.slice(1).join(" · ").trim().slice(0, 70);
+            const emailMatch = desc.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+
+            const inferredPrefix = /hr|human resources|talent|recruit|people/i.test(haystack)
+              ? "1 · HR"
+              : /founder|co-founder|ceo/i.test(haystack)
+                ? "2 · Founder"
+                : /cto|engineering|tech lead|developer|architect/i.test(haystack)
+                  ? "3 · Tech Lead"
+                  : tier.split(" · ")[0] + " · Team";
+
+            seenProfiles.add(normKey);
+            leads.push({
+              name: personName,
+              role: headline ? `${inferredPrefix} · ${headline}` : tier,
+              email: emailMatch ? emailMatch[0] : undefined,
+              linkedinSearchUrl: directProfileUrl,
+              isDirectProfile: true,
+              sourceUrl: directProfileUrl,
+            });
           }
         } catch {
           // ignore individual search failure
@@ -103,41 +170,28 @@ async function discoverContacts(job: JobCard): Promise<ContactLead[]> {
     );
   }
 
-  // Always ensure clear HR -> Founder -> CTO hierarchy entries are present
-  const hasHr = leads.some((l) => /1 · HR/i.test(l.role));
-  const hasFounder = leads.some((l) => /2 · Founder/i.test(l.role));
-  const hasCto = leads.some((l) => /3 · CTO/i.test(l.role));
-
-  if (!hasHr) {
+  // Only show a clearly labeled search fallback if ZERO direct LinkedIn /in/ profiles were found
+  const directLeads = leads.filter((l) => l.isDirectProfile);
+  if (directLeads.length === 0 && leads.length === 0) {
     leads.push({
-      name: `${cleanCompany} — HR / Talent Acquisition`,
-      role: "1 · HR / Senior Recruiter (Priority)",
+      name: `Find ${cleanCompany} team on LinkedIn`,
+      role: "No public /in/ profile indexed yet · Search people",
       linkedinSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-        `${cleanCompany} HR OR Talent Acquisition OR Recruiter`
+        `${cleanCompany} HR OR Founder OR CTO`
       )}`,
-    });
-  }
-  if (!hasFounder) {
-    leads.push({
-      name: `${cleanCompany} — Founder / Co-Founder`,
-      role: "2 · Founder / Leadership",
-      linkedinSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-        `${cleanCompany} Founder OR Co-Founder OR CEO`
-      )}`,
-    });
-  }
-  if (!hasCto) {
-    leads.push({
-      name: `${cleanCompany} — CTO / Engineering Lead`,
-      role: "3 · Technical Hiring Manager",
-      linkedinSearchUrl: `https://www.linkedin.com/search/results/people/?keywords=${encodeURIComponent(
-        `${cleanCompany} CTO OR Engineering Manager`
-      )}`,
+      isDirectProfile: false,
     });
   }
 
-  // Sort strictly by hierarchy: 1 (HR) -> 2 (Founder) -> 3 (CTO)
-  return leads.sort((a, b) => a.role.localeCompare(b.role)).slice(0, 5);
+  // Sort: direct profiles first, then HR (1) -> Founder (2) -> CTO (3)
+  return leads
+    .sort((a, b) => {
+      if (Boolean(b.isDirectProfile) !== Boolean(a.isDirectProfile)) {
+        return b.isDirectProfile ? 1 : -1;
+      }
+      return a.role.localeCompare(b.role);
+    })
+    .slice(0, 6);
 }
 
 export async function generateOutreachPack(

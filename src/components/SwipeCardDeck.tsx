@@ -127,7 +127,7 @@ export function SwipeCardDeck({
 
   return (
     <div className="select-none">
-      <div className="relative h-[452px] w-full">
+      <div className="relative h-[364px] w-full">
         {visibleJobs
           .slice()
           .reverse()
@@ -181,7 +181,7 @@ export function SwipeCardDeck({
 
                 {/* Calm Architectural Studio Window Header */}
                 <div
-                  className="h-[104px] w-full relative overflow-hidden shrink-0"
+                  className="h-[68px] w-full relative overflow-hidden shrink-0"
                   style={{ background: bannerBg }}
                 >
                   <div className="absolute inset-0 grid grid-cols-4 opacity-20">
@@ -211,67 +211,67 @@ export function SwipeCardDeck({
                 </div>
 
                 {/* Card Body */}
-                <div className="p-4 flex-1 flex flex-col justify-between">
+                <div className="p-3.5 flex-1 flex flex-col justify-between">
                   <div>
-                    <div className="flex items-start gap-3">
-                      <div className="w-12 h-12 rounded-2xl bg-[var(--monogram-bg)] text-[var(--monogram-ink)] flex items-center justify-center font-semibold text-sm shrink-0">
+                    <div className="flex items-start gap-2.5">
+                      <div className="w-10 h-10 rounded-xl bg-[var(--monogram-bg)] text-[var(--monogram-ink)] flex items-center justify-center font-semibold text-xs shrink-0">
                         {getInitials(job.company)}
                       </div>
                       <div className="min-w-0">
-                        <h3 className="text-[17px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words">
+                        <h3 className="text-[15.5px] font-semibold text-[var(--text-primary)] leading-snug line-clamp-2 break-words">
                           {job.title}
                         </h3>
-                        <p className="text-[13px] text-[var(--text-secondary)] mt-0.5 truncate">
+                        <p className="text-[12.5px] text-[var(--text-secondary)] mt-0.5 truncate">
                           {job.company}, {job.location}
                         </p>
                       </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2 mt-3.5">
-                      <span className="px-3 py-1 rounded-full bg-[var(--bg-pill)] text-xs font-medium text-[var(--text-primary)] font-mono-num">
+                    <div className="flex flex-wrap items-center gap-1.5 mt-2.5">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-pill)] text-[11.5px] font-medium text-[var(--text-primary)] font-mono-num">
                         {job.stipend}
                       </span>
-                      <span className="px-3 py-1 rounded-full bg-[var(--bg-pill)] text-xs text-[var(--text-secondary)]">
+                      <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-pill)] text-[11.5px] text-[var(--text-secondary)]">
                         {job.experienceLevel}
                       </span>
                       {job.duration && (
-                        <span className="px-3 py-1 rounded-full bg-[var(--bg-pill)] text-xs text-[var(--text-secondary)]">
+                        <span className="px-2.5 py-0.5 rounded-full bg-[var(--bg-pill)] text-[11.5px] text-[var(--text-secondary)]">
                           {job.duration}
                         </span>
                       )}
                     </div>
 
-                    <p className="text-[13px] text-[var(--text-secondary)] leading-relaxed mt-3.5 line-clamp-3">
-                      Matched to your B.Tech Computer Engineering resume: {job.matchReason.toLowerCase()}.
+                    <p className="text-[12.5px] text-[var(--text-secondary)] leading-relaxed mt-2.5 line-clamp-2">
+                      Matched to your resume: {job.matchReason.toLowerCase()}.
                     </p>
                   </div>
 
                   {/* Nested Action Controls: Persistent Apply Link + Referrals + Auto-Fill */}
-                  <div className="mt-3 space-y-2">
+                  <div className="mt-2.5 space-y-2">
                     <a
                       href={job.applyUrl}
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => onMarkOpened(job)}
-                      className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] p-2.5 flex items-center justify-between gap-2.5 group hover:border-[var(--border-strong)] transition-colors"
+                      className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-elevated)] px-2.5 py-2 flex items-center justify-between gap-2 group hover:border-[var(--border-strong)] transition-colors"
                     >
-                      <div className="flex items-center gap-2.5 min-w-0 flex-1">
-                        <div className="w-8 h-8 rounded-full bg-[var(--bg-pill)] flex items-center justify-center shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
+                      <div className="flex items-center gap-2 min-w-0 flex-1">
+                        <div className="w-7 h-7 rounded-full bg-[var(--bg-pill)] flex items-center justify-center shrink-0 text-[var(--text-secondary)] group-hover:text-[var(--text-primary)]">
                           {isOpened ? (
-                            <CheckCircle2 className="w-4 h-4 text-[var(--accent-emerald)]" strokeWidth={1.75} />
+                            <CheckCircle2 className="w-3.5 h-3.5 text-[var(--accent-emerald)]" strokeWidth={1.75} />
                           ) : (
-                            <ExternalLink className="w-4 h-4" strokeWidth={1.5} />
+                            <ExternalLink className="w-3.5 h-3.5" strokeWidth={1.5} />
                           )}
                         </div>
                         <div className="min-w-0">
-                          <p className="text-[13px] font-medium text-[var(--text-primary)] flex items-center gap-1">
+                          <p className="text-[12.5px] font-medium text-[var(--text-primary)] flex items-center gap-1">
                             {isOpened ? "Opened, open again" : "Apply on their site"}
                             <ArrowUpRight className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
                           </p>
-                          <p className="text-[11px] text-[var(--text-muted)] truncate">
+                          <p className="text-[10.5px] text-[var(--text-muted)] truncate">
                             {isOpened
                               ? "Card stays here for referrals and review"
-                              : "Direct application link, card stays visible"}
+                              : "Direct verified link, card stays visible"}
                           </p>
                         </div>
                       </div>
@@ -281,7 +281,7 @@ export function SwipeCardDeck({
                       <button
                         type="button"
                         onClick={() => onOpenReferrals(job)}
-                        className="h-9 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--bg-pill)] cursor-pointer"
+                        className="h-8 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--bg-pill)] cursor-pointer"
                       >
                         <Users className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
                         Referrals
@@ -290,7 +290,7 @@ export function SwipeCardDeck({
                       <button
                         type="button"
                         onClick={() => onReview(job)}
-                        className="h-9 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
+                        className="h-8 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-xs font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
                       >
                         <FileText className="w-3.5 h-3.5" strokeWidth={1.75} />
                         Auto-fill
@@ -304,14 +304,14 @@ export function SwipeCardDeck({
       </div>
 
       {/* Tactile Swipe Controls Bar */}
-      <div className="flex items-center justify-center gap-4 mt-5">
+      <div className="flex items-center justify-center gap-3.5 mt-3.5">
         <button
           type="button"
           onClick={() => triggerSwipe("left")}
           aria-label="Skip role"
-          className="w-12 h-12 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
+          className="w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
         >
-          <X className="w-5 h-5" strokeWidth={1.5} />
+          <X className="w-4 h-4" strokeWidth={1.5} />
         </button>
 
         <button
@@ -319,33 +319,33 @@ export function SwipeCardDeck({
           onClick={onUndo}
           disabled={!canUndo}
           aria-label="Undo swipe"
-          className="w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] disabled:opacity-35 active:scale-95 transition-transform cursor-pointer"
+          className="w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] disabled:opacity-35 active:scale-95 transition-transform cursor-pointer"
         >
-          <RotateCcw className="w-4 h-4" strokeWidth={1.5} />
+          <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => onSave(topJob)}
           aria-label="Save role"
-          className="w-10 h-10 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
+          className="w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
         >
-          <Bookmark className="w-4 h-4" strokeWidth={1.5} />
+          <Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />
         </button>
 
         <button
           type="button"
           onClick={() => triggerSwipe("right")}
           aria-label="Queue to Applications"
-          className="w-12 h-12 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] flex items-center justify-center hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
+          className="w-10 h-10 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] flex items-center justify-center hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
         >
-          <Check className="w-5 h-5" strokeWidth={2} />
+          <Check className="w-4 h-4" strokeWidth={2} />
         </button>
       </div>
 
-      <div className="flex items-center justify-center gap-4 mt-3 text-[11px] text-[var(--text-muted)] font-mono-num">
-        <span>Swipe left to skip</span>
-        <span>Swipe right to queue</span>
+      <div className="flex items-center justify-center gap-3 mt-2 text-[10.5px] text-[var(--text-muted)] font-mono-num">
+        <span>Left to skip</span>
+        <span>Right to queue</span>
         <span>{jobs.length} remaining</span>
       </div>
     </div>
