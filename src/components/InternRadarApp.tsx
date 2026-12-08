@@ -107,7 +107,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
     };
   }, []);
   const [profile, setProfile] = useState<CandidateProfile>(initialProfile);
-  const [theme, setTheme] = useState<"dark" | "light">("dark");
+  const [theme, setTheme] = useState<"dark" | "light">("light");
   const [activeTab, setActiveTab] = useState<MainTab>("home");
 
   // Home state
@@ -480,18 +480,16 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
         data-theme={theme}
         className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex justify-center transition-colors duration-200"
       >
-        <div className="w-full max-w-[440px] min-h-screen bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-hairline)] flex flex-col justify-between relative overflow-hidden px-6 py-8">
-          <div aria-hidden="true" className="pointer-events-none absolute inset-0 surface-auth-glow" />
-
-          {/* Top Bar with Brand + Theme Toggle */}
-          <div className="relative z-10 flex items-center justify-between">
+        <div className="w-full max-w-[440px] min-h-screen bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-hairline)] flex flex-col justify-between px-6 py-7">
+          {/* Top Bar */}
+          <div className="flex items-center justify-between">
             <div className="flex items-center gap-2.5">
               <img
                 src="/icon.svg"
                 alt="Kairo"
-                className="w-9 h-9 rounded-xl border border-[var(--border-strong)]"
+                className="w-8 h-8 rounded-lg border border-[var(--border-hairline)]"
               />
-              <span className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+              <span className="text-[16px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
                 Kairo
               </span>
             </div>
@@ -500,73 +498,58 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
               onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
               className="px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
             >
-              {theme === "dark" ? "Light mode" : "Dark mode"}
+              {theme === "dark" ? "Light" : "Dark"}
             </button>
           </div>
 
-          {/* Center Hero & Features */}
-          <div className="relative z-10 space-y-6 my-auto py-8">
+          {/* Editorial Display Hero + Quiet Hairline Capability Index (No Eyebrow, No Icon-Box Cards) */}
+          <div className="space-y-7 my-auto py-6">
             <div className="space-y-3">
-              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--cta-bg)]">
-                Personal internship copilot
-              </span>
-              <h1 className="text-[30px] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--text-primary)]">
-                Find live AI and SWE internships, reach real founders.
+              <h1 className="font-display text-[36px] font-semibold tracking-[-0.02em] leading-[1.08] text-[var(--text-primary)]">
+                Internships that fit your code, not noise.
               </h1>
-              <p className="text-[14px] leading-relaxed text-[var(--text-secondary)]">
-                Sign in to sync your resume, track applications, and open direct LinkedIn referral profiles.
+              <p className="text-[14.5px] leading-relaxed text-[var(--text-secondary)]">
+                Review fresh AI and software roles each morning, open direct LinkedIn profiles for referrals, and keep your tracker private.
               </p>
             </div>
 
-            <div className="space-y-2.5">
+            <div className="border-t border-[var(--border-hairline)] divide-y divide-[var(--border-hairline)]">
               {[
                 {
-                  icon: Radar,
-                  title: "Fresh daily roles across 5 platforms",
-                  desc: "Internshala, LinkedIn Jobs, Hidden Posts, Wellfound, Foundit and Remote boards.",
+                  title: "Fresh daily feed",
+                  desc: "Internshala, LinkedIn Jobs, Hidden Posts, Wellfound, Foundit, and Remote boards.",
                 },
                 {
-                  icon: UserCheck,
-                  title: "Direct LinkedIn profiles for referrals",
-                  desc: "Real HR, Founder, and CTO profiles with tailored cold DMs and emails.",
+                  title: "Direct LinkedIn profiles",
+                  desc: "Individual HR, Founder, and CTO profiles with tailored cold DMs and emails.",
                 },
                 {
-                  icon: Sparkles,
-                  title: "Zero fake mills, zero repeats",
-                  desc: "Crossed-out roles stay hidden permanently and pay-to-train scams are filtered out.",
+                  title: "Zero repeats or fake mills",
+                  desc: "Crossed-out roles stay hidden permanently and pay-to-train listings are filtered out.",
                 },
-              ].map((item) => {
-                const Icon = item.icon;
-                return (
-                  <div
-                    key={item.title}
-                    className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 flex items-start gap-3"
-                  >
-                    <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] text-[var(--cta-bg)] flex items-center justify-center shrink-0">
-                      <Icon className="w-4 h-4" strokeWidth={1.75} />
-                    </div>
-                    <div className="min-w-0">
-                      <p className="text-[13px] font-semibold text-[var(--text-primary)]">
-                        {item.title}
-                      </p>
-                      <p className="text-[12px] text-[var(--text-secondary)] leading-snug mt-0.5">
-                        {item.desc}
-                      </p>
-                    </div>
+              ].map((row) => (
+                <div key={row.title} className="py-3.5 flex items-baseline justify-between gap-4">
+                  <div className="min-w-0">
+                    <p className="text-[13.5px] font-semibold text-[var(--text-primary)]">
+                      {row.title}
+                    </p>
+                    <p className="text-[12.5px] text-[var(--text-secondary)] leading-snug mt-0.5">
+                      {row.desc}
+                    </p>
                   </div>
-                );
-              })}
+                </div>
+              ))}
             </div>
           </div>
 
-          {/* Bottom Auth Actions (Google & GitHub via Clerk) */}
-          <div className="relative z-10 space-y-2.5 pt-2">
+          {/* Bottom Auth Actions */}
+          <div className="space-y-2.5 pt-2">
             <SignInButton mode="modal">
               <button
                 type="button"
                 className="w-full h-12 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[14px] font-semibold whitespace-nowrap hover:opacity-92 transition-opacity cursor-pointer"
               >
-                Sign in with Google or GitHub
+                Continue with Google or GitHub
               </button>
             </SignInButton>
 
@@ -575,12 +558,12 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 type="button"
                 className="w-full h-11 rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] text-[13.5px] font-medium hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
               >
-                Create a new account
+                Create account
               </button>
             </SignUpButton>
 
-            <p className="text-center text-[11px] text-[var(--text-muted)] pt-1">
-              Secured with Google and GitHub OAuth. Your resume and tracker stay private to your account.
+            <p className="text-center text-[11.5px] text-[var(--text-muted)] pt-1">
+              Private Google and GitHub sign-in. Your resume and tracker stay tied to your account.
             </p>
           </div>
         </div>
@@ -1255,22 +1238,22 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
               )}
             </div>
 
-            {/* Atmospheric Identity Card */}
-            <div className="rounded-[24px] border border-[var(--border-hairline)] p-5 h-44 flex flex-col justify-between relative overflow-hidden surface-hero-profile">
-              <div className="flex items-center justify-end gap-1.5 text-white/90 font-semibold text-sm">
+            {/* Editorial Identity Card */}
+            <div className="rounded-[18px] border border-[var(--border-hairline)] p-5 h-44 flex flex-col justify-between relative overflow-hidden surface-hero-profile">
+              <div className="flex items-center justify-end gap-1.5 text-[var(--text-secondary)] font-semibold text-sm">
                 <img src="/icon.svg" alt="Kairo" className="w-4 h-4 rounded-[4px]" />
                 Kairo
               </div>
               <div className="flex items-end justify-between gap-3">
                 <div>
-                  <h2 className="text-[26px] font-semibold text-white leading-none">
+                  <h2 className="font-display text-[28px] font-semibold text-[var(--text-primary)] leading-none">
                     {user?.firstName || "Omkar"}
                   </h2>
-                  <p className="text-[11px] text-white/70 mt-1.5">
-                    {user?.primaryEmailAddress?.emailAddress || "Fr. CRCE Mumbai · CGPA 8.05"}
+                  <p className="text-[11.5px] text-[var(--text-secondary)] mt-1.5">
+                    {user?.primaryEmailAddress?.emailAddress || "Fr. CRCE Mumbai, CGPA 8.05"}
                   </p>
                 </div>
-                <div className="text-right text-[12px] text-white/85 leading-snug font-medium">
+                <div className="text-right text-[12px] text-[var(--text-secondary)] leading-snug font-medium">
                   <p>AI Engineering</p>
                   <p>Full-Stack Dev</p>
                   <p>Software Engineering</p>
@@ -1456,7 +1439,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                   <div className="relative">
                     <Icon className="w-[18px] h-[18px]" />
                     {item.badge > 0 && (
-                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--bg-badge)] text-[11px] font-mono-num font-medium text-white flex items-center justify-center border border-[var(--border-hairline)]">
+                      <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[var(--cta-bg)] text-[10.5px] font-mono-num font-semibold text-[var(--cta-ink)] flex items-center justify-center">
                         {item.badge}
                       </span>
                     )}

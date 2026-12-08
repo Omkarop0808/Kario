@@ -1,75 +1,73 @@
-/* Hallmark v2.0.0 | theme: kairo-atlas | scope: app | posture: expressive | signature: full-screen-auth-gate-and-left-swipe-deck */
-/* critique: rich midnight-navy surfaces with ocean-teal primary actions, warm amber fit badges, WhatsApp-distinct teal outgoing vs navy incoming bubbles, and full-screen sign-in gate */
+/* Hallmark v2.0.0 | theme: editorial-linen | scope: app | posture: editorial | signature: warm-paper-terracotta-copilot */
+/* critique: daylight-first warm linen paper with terracotta-vermilion primary action, Playfair Display headings, forest-green WhatsApp outgoing bubbles, crisp 1px hairlines, and zero dark-glow AI slop */
 @import "tailwindcss";
 
 :root {
-  --bg-canvas: #0b1120;
-  --bg-surface: #131d33;
-  --bg-elevated: #1c2a47;
-  --bg-pill: #243659;
-  --bg-badge: #2d436e;
-  --border-hairline: rgba(148, 184, 232, 0.14);
-  --border-strong: rgba(148, 184, 232, 0.28);
-  --text-primary: #f1f5fa;
-  --text-secondary: #9db0cc;
-  --text-muted: #6e83a3;
-  --cta-bg: #14b8a6;
-  --cta-ink: #042f2e;
-  --monogram-bg: #14b8a6;
-  --monogram-ink: #042f2e;
-  --accent-emerald: #34d399;
-  --accent-emerald-ink: #052e1e;
-  --accent-amber: #f59e0b;
-  --bubble-user-bg: #0f766e;
-  --bubble-user-ink: #f0fdfa;
-  --bubble-bot-bg: #1a2742;
-  --bubble-bot-border: rgba(45, 212, 191, 0.25);
-  --auth-glow: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.26) 0%, rgba(29, 78, 216, 0.14) 45%, transparent 75%);
-  --shadow-card: 0 18px 40px rgba(3, 8, 20, 0.52), inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  --shadow-dock: 0 14px 32px rgba(3, 8, 20, 0.58);
-  --hero-apps: linear-gradient(135deg, #0f766e 0%, #1e3a5f 65%, #131d33 100%);
-  --hero-refs: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 60%, #131d33 100%);
-  --hero-profile: linear-gradient(150deg, #0f766e 0%, #1d4ed8 50%, #131d33 100%);
-  --banner-0: linear-gradient(135deg, #0f766e 0%, #134e4a 60%, #131d33 100%);
-  --banner-1: linear-gradient(135deg, #1d4ed8 0%, #1e3a8a 60%, #131d33 100%);
-  --banner-2: linear-gradient(135deg, #b45309 0%, #78350f 60%, #131d33 100%);
-  --banner-3: linear-gradient(135deg, #047857 0%, #064e3b 60%, #131d33 100%);
-  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 76%, rgba(0, 0, 0, 0.12));
+  --bg-canvas: #faf7f2;
+  --bg-surface: #ffffff;
+  --bg-elevated: #f3ede3;
+  --bg-pill: #ebe3d6;
+  --bg-badge: #1c1917;
+  --border-hairline: #e6dfd4;
+  --border-strong: #d1c6b6;
+  --text-primary: #1c1917;
+  --text-secondary: #575049;
+  --text-muted: #847a70;
+  --cta-bg: #c84b31;
+  --cta-ink: #fffdf9;
+  --monogram-bg: #1c1917;
+  --monogram-ink: #faf7f2;
+  --accent-emerald: #1f6b48;
+  --accent-emerald-ink: #ffffff;
+  --accent-amber: #a8640b;
+  --bubble-user-bg: #1f6b48;
+  --bubble-user-ink: #f7fcf9;
+  --bubble-bot-bg: #ffffff;
+  --bubble-bot-border: #e1d8cb;
+  --shadow-card: 0 8px 24px rgba(28, 25, 23, 0.06);
+  --shadow-dock: 0 10px 26px rgba(28, 25, 23, 0.1);
+  --hero-apps: #f1e6d8;
+  --hero-refs: #e6efe9;
+  --hero-profile: #efe7dc;
+  --banner-0: #f4e3d7;
+  --banner-1: #e4efe8;
+  --banner-2: #f3ecd8;
+  --banner-3: #e6ebf1;
+  --card-fade: transparent;
 }
 
-[data-theme="light"] {
-  --bg-canvas: #f4f7fb;
-  --bg-surface: #ffffff;
-  --bg-elevated: #eaf0f7;
-  --bg-pill: #dde7f3;
-  --bg-badge: #13223b;
-  --border-hairline: rgba(15, 35, 66, 0.1);
-  --border-strong: rgba(15, 35, 66, 0.2);
-  --text-primary: #101b2d;
-  --text-secondary: #43536b;
-  --text-muted: #607188;
-  --cta-bg: #0f766e;
-  --cta-ink: #ffffff;
-  --monogram-bg: #0f766e;
-  --monogram-ink: #ffffff;
-  --accent-emerald: #059669;
-  --accent-emerald-ink: #ffffff;
-  --accent-amber: #d97706;
-  --bubble-user-bg: #0f766e;
-  --bubble-user-ink: #ffffff;
-  --bubble-bot-bg: #ffffff;
-  --bubble-bot-border: rgba(15, 118, 110, 0.2);
-  --auth-glow: radial-gradient(circle at 50% 0%, rgba(20, 184, 166, 0.2) 0%, rgba(37, 99, 235, 0.08) 45%, transparent 72%);
-  --shadow-card: 0 12px 28px rgba(15, 23, 42, 0.09);
-  --shadow-dock: 0 10px 26px rgba(15, 23, 42, 0.14);
-  --hero-apps: linear-gradient(135deg, #0f766e 0%, #1d4ed8 100%);
-  --hero-refs: linear-gradient(135deg, #1d4ed8 0%, #0f766e 100%);
-  --hero-profile: linear-gradient(150deg, #0f766e 0%, #1e40af 100%);
-  --banner-0: linear-gradient(135deg, #99f6e4 0%, #ccfbf1 65%, #ffffff 100%);
-  --banner-1: linear-gradient(135deg, #bfdbfe 0%, #dbeafe 65%, #ffffff 100%);
-  --banner-2: linear-gradient(135deg, #fde68a 0%, #fef3c7 65%, #ffffff 100%);
-  --banner-3: linear-gradient(135deg, #a7f3d0 0%, #d1fae5 65%, #ffffff 100%);
-  --card-fade: linear-gradient(to top, var(--bg-surface), transparent 76%, rgba(0, 0, 0, 0.04));
+[data-theme="dark"] {
+  --bg-canvas: #141210;
+  --bg-surface: #1d1a17;
+  --bg-elevated: #27231f;
+  --bg-pill: #312c27;
+  --bg-badge: #f5efe6;
+  --border-hairline: #2e2924;
+  --border-strong: #453e36;
+  --text-primary: #f5efe6;
+  --text-secondary: #b5aba0;
+  --text-muted: #877d72;
+  --cta-bg: #d95d42;
+  --cta-ink: #fffaf5;
+  --monogram-bg: #f5efe6;
+  --monogram-ink: #141210;
+  --accent-emerald: #3da875;
+  --accent-emerald-ink: #082417;
+  --accent-amber: #e2a447;
+  --bubble-user-bg: #1e5c40;
+  --bubble-user-ink: #f2faf6;
+  --bubble-bot-bg: #221e1a;
+  --bubble-bot-border: #36302a;
+  --shadow-card: 0 12px 30px rgba(0, 0, 0, 0.36);
+  --shadow-dock: 0 12px 28px rgba(0, 0, 0, 0.44);
+  --hero-apps: #26201b;
+  --hero-refs: #1b241f;
+  --hero-profile: #27211b;
+  --banner-0: #2b211c;
+  --banner-1: #1c2620;
+  --banner-2: #29241a;
+  --banner-3: #1e2329;
+  --card-fade: transparent;
 }
 
 * {
@@ -83,6 +81,11 @@ body {
   color: var(--text-primary);
   font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
   overscroll-behavior-y: none;
+}
+
+::selection {
+  background: var(--cta-bg);
+  color: var(--cta-ink);
 }
 
 button:focus-visible,
@@ -99,6 +102,10 @@ textarea:focus-visible {
   box-shadow: none;
 }
 
+.font-display {
+  font-family: var(--font-serif), Georgia, serif;
+}
+
 .font-mono-num {
   font-family: var(--font-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
   font-variant-numeric: tabular-nums;
@@ -113,7 +120,7 @@ textarea:focus-visible {
 }
 
 .glass-pill {
-  background: color-mix(in srgb, var(--bg-surface) 94%, transparent);
+  background: var(--bg-surface);
   border: 1px solid var(--border-hairline);
 }
 
@@ -135,14 +142,6 @@ textarea:focus-visible {
 
 .surface-hero-profile {
   background: var(--hero-profile);
-}
-
-.surface-card-fade {
-  background: var(--card-fade);
-}
-
-.surface-auth-glow {
-  background: var(--auth-glow);
 }
 
 @keyframes sheetSlideUp {
@@ -201,11 +200,11 @@ textarea:focus-visible {
   }
   42% {
     transform: scale(1);
-    opacity: 0.14;
+    opacity: 0.1;
   }
   78% {
     transform: scale(1.04);
-    opacity: 0.12;
+    opacity: 0.08;
   }
   100% {
     transform: scale(1.08);

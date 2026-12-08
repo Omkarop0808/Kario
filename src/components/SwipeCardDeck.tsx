@@ -170,7 +170,7 @@ export function SwipeCardDeck({
                       : "transform 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms ease",
                   touchAction: isTop ? "pan-y" : "none",
                 }}
-                className={`absolute inset-0 rounded-[20px] rounded-tl-[6px] border border-[var(--bubble-bot-border)] bg-[var(--bg-surface)] overflow-hidden flex flex-col card-elevation ${
+                className={`absolute inset-0 rounded-[16px] rounded-tl-[6px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] overflow-hidden flex flex-col ${
                   isTop ? "cursor-grab active:cursor-grabbing" : "pointer-events-none"
                 }`}
               >
