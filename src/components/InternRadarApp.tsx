@@ -27,6 +27,12 @@ import {
 import { CandidateProfile, JobCard, TrackerStatus } from "@/lib/types";
 import { SwipeCardDeck } from "./SwipeCardDeck";
 import { ReviewEmailSheet } from "./ReviewEmailSheet";
+import {
+  KairoButton,
+  KairoSectionHeader,
+  KairoSegmented,
+  KairoSurface,
+} from "./ui/kairo-ui";
 
 interface InternRadarAppProps {
   initialJobs: JobCard[];
@@ -545,21 +551,21 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
           {/* Bottom Auth Actions */}
           <div className="space-y-2.5 pt-2">
             <SignInButton mode="modal">
-              <button
-                type="button"
-                className="w-full h-12 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[14px] font-semibold whitespace-nowrap hover:opacity-92 transition-opacity cursor-pointer"
-              >
-                Continue with Google or GitHub
-              </button>
+              <KairoButton
+                label="Continue with Google or GitHub"
+                variant="primary"
+                size="lg"
+                isFullWidth
+              />
             </SignInButton>
 
             <SignUpButton mode="modal">
-              <button
-                type="button"
-                className="w-full h-11 rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] text-[13.5px] font-medium hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
-              >
-                Create account
-              </button>
+              <KairoButton
+                label="Create account"
+                variant="secondary"
+                size="md"
+                isFullWidth
+              />
             </SignUpButton>
 
             <p className="text-center text-[11.5px] text-[var(--text-muted)] pt-1">
@@ -742,51 +748,34 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
               )}
 
               {/* Dedicated Fresh Today Bar (All, 24h, 12h, Just now + 1-tap Fetch Today) */}
-              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2 space-y-1.5">
-                <div className="flex items-center justify-between gap-2 px-1">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs font-medium text-[var(--text-primary)] truncate">
-                      Fresh Today
-                    </span>
-                    <span className="text-[11px] text-[var(--accent-emerald)] font-mono-num">
-                      {freshCounts.h24} in 24h
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    disabled={scanning}
-                    onClick={() => handleScanNow(true)}
-                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50 cursor-pointer"
-                  >
-                    <RefreshCw className={`w-3 h-3 ${scanning ? "animate-spin" : ""}`} />
-                    Fetch today
-                  </button>
-                </div>
+              <KairoSurface className="p-2.5 space-y-2">
+                <KairoSectionHeader
+                  title="Fresh Today"
+                  meta={`${freshCounts.h24} in 24h`}
+                  action={
+                    <KairoButton
+                      label="Fetch today"
+                      variant="ghost"
+                      size="sm"
+                      isLoading={scanning}
+                      leadingIcon={<RefreshCw className="w-3 h-3" />}
+                      onClick={() => handleScanNow(true)}
+                    />
+                  }
+                />
 
-                <div className="grid grid-cols-4 gap-1 bg-[var(--bg-elevated)] p-1 rounded-full">
-                  {(
-                    [
-                      ["all", `All (${freshCounts.all})`],
-                      ["24h", `24h (${freshCounts.h24})`],
-                      ["12h", `12h (${freshCounts.h12})`],
-                      ["justnow", `Just now (${freshCounts.justNow})`],
-                    ] as const
-                  ).map(([key, label]) => (
-                    <button
-                      key={key}
-                      type="button"
-                      onClick={() => setFreshWindow(key)}
-                      className={`py-1 rounded-full text-[10.5px] font-medium transition-colors cursor-pointer truncate px-1 ${
-                        freshWindow === key
-                          ? "bg-[var(--bubble-user-bg)] text-[var(--bubble-user-ink)] font-semibold"
-                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
-                      }`}
-                    >
-                      {label}
-                    </button>
-                  ))}
-                </div>
-              </div>
+                <KairoSegmented
+                  tone="forest"
+                  value={freshWindow}
+                  onChange={(v) => setFreshWindow(v)}
+                  items={[
+                    { value: "all", label: `All (${freshCounts.all})` },
+                    { value: "24h", label: `24h (${freshCounts.h24})` },
+                    { value: "12h", label: `12h (${freshCounts.h12})` },
+                    { value: "justnow", label: `Just now (${freshCounts.justNow})` },
+                  ]}
+                />
+              </KairoSurface>
 
               {/* Status Lead-in */}
               <p className="text-[12.5px] text-[var(--text-secondary)] px-0.5">

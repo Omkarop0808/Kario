@@ -13,6 +13,7 @@ import {
   X,
 } from "lucide-react";
 import { JobCard } from "@/lib/types";
+import { KairoBadge, KairoButton, KairoIconButton, KairoSurface } from "./ui/kairo-ui";
 
 interface SwipeCardDeckProps {
   jobs: JobCard[];
@@ -109,27 +110,26 @@ export function SwipeCardDeck({
 
   if (!topJob) {
     return (
-      <div className="w-[88%] max-w-[322px] rounded-[20px] border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5 text-left space-y-2.5 card-elevation">
+      <KairoSurface className="w-[88%] max-w-[322px] p-5 text-left space-y-2.5">
         <div className="w-9 h-9 rounded-full bg-[var(--bg-elevated)] text-[var(--accent-emerald)] flex items-center justify-center">
           <Check className="w-4 h-4" strokeWidth={1.75} />
         </div>
         <div>
-          <p className="text-[14px] font-medium text-[var(--text-primary)]">Deck cleared</p>
+          <p className="text-[14px] font-semibold text-[var(--text-primary)]">Deck cleared</p>
           <p className="text-xs text-[var(--text-secondary)] mt-0.5">
             All matching roles reviewed. Tap Fetch today or ask Kairo below.
           </p>
         </div>
         {canUndo && onUndo && (
-          <button
-            type="button"
+          <KairoButton
+            label="Undo last swipe"
+            variant="ghost"
+            size="sm"
+            leadingIcon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
             onClick={onUndo}
-            className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[var(--bg-pill)] text-xs font-medium text-[var(--text-primary)] cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
-            Undo last swipe
-          </button>
+          />
         )}
-      </div>
+      </KairoSurface>
     );
   }
 
@@ -193,28 +193,23 @@ export function SwipeCardDeck({
 
                 {/* Compact Studio Header Strip */}
                 <div
-                  className="h-[44px] w-full relative overflow-hidden shrink-0 px-3 flex items-center justify-between gap-2"
+                  className="h-[44px] w-full relative overflow-hidden shrink-0 px-3 flex items-center justify-between gap-2 border-b border-[var(--border-hairline)]"
                   style={{ background: bannerBg }}
                 >
                   <div className="flex items-center gap-1.5 min-w-0 relative z-10">
-                    <span className="px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10.5px] font-medium text-[var(--text-primary)] truncate">
-                      {job.platform}
-                    </span>
-                    <span className="px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10px] text-[var(--text-secondary)] font-mono-num shrink-0">
-                      {formatRelativeTime(job)}
-                    </span>
+                    <KairoBadge label={job.platform} tone="accent" className="truncate" />
+                    <KairoBadge label={formatRelativeTime(job)} tone="accent" isMono />
                   </div>
 
                   <div className="flex items-center gap-1.5 relative z-10 shrink-0">
                     {isOpened && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[var(--bg-surface)] text-[10px] font-medium text-[var(--accent-emerald)]">
-                        <CheckCircle2 className="w-3 h-3" strokeWidth={1.75} />
-                        Opened
-                      </span>
+                      <KairoBadge
+                        label="Opened"
+                        tone="emerald"
+                        leadingIcon={<CheckCircle2 className="w-3 h-3" strokeWidth={1.75} />}
+                      />
                     )}
-                    <span className="font-mono-num px-2 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10.5px] font-semibold text-[var(--accent-amber)]">
-                      {job.fitScore.toFixed(1)}/10
-                    </span>
+                    <KairoBadge label={`${job.fitScore.toFixed(1)}/10`} tone="amber" isMono />
                   </div>
                 </div>
 
@@ -270,23 +265,22 @@ export function SwipeCardDeck({
                     </a>
 
                     <div className="grid grid-cols-2 gap-1.5">
-                      <button
-                        type="button"
+                      <KairoButton
+                        label="Referrals"
+                        variant="ghost"
+                        size="sm"
+                        isFullWidth
+                        leadingIcon={<Users className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />}
                         onClick={() => onOpenReferrals(job)}
-                        className="h-8 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[11.5px] font-medium text-[var(--text-primary)] inline-flex items-center justify-center gap-1.5 hover:bg-[var(--bg-pill)] cursor-pointer"
-                      >
-                        <Users className="w-3.5 h-3.5 text-[var(--text-secondary)]" strokeWidth={1.5} />
-                        Referrals
-                      </button>
-
-                      <button
-                        type="button"
+                      />
+                      <KairoButton
+                        label="Auto-fill"
+                        variant="primary"
+                        size="sm"
+                        isFullWidth
+                        leadingIcon={<FileText className="w-3.5 h-3.5" strokeWidth={1.75} />}
                         onClick={() => onReview(job)}
-                        className="h-8 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[11.5px] font-semibold inline-flex items-center justify-center gap-1.5 hover:opacity-90 cursor-pointer"
-                      >
-                        <FileText className="w-3.5 h-3.5" strokeWidth={1.75} />
-                        Auto-fill
-                      </button>
+                      />
                     </div>
                   </div>
                 </div>
@@ -298,42 +292,35 @@ export function SwipeCardDeck({
       {/* Left-Aligned Compact Swipe Controls */}
       <div className="flex items-center justify-between gap-2 mt-3 px-0.5">
         <div className="flex items-center gap-2">
-          <button
-            type="button"
+          <KairoIconButton
+            ariaLabel="Skip role"
+            variant="surface"
+            size="md"
+            icon={<X className="w-4 h-4" strokeWidth={1.5} />}
             onClick={() => triggerSwipe("left")}
-            aria-label="Skip role"
-            className="w-9 h-9 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
-          >
-            <X className="w-4 h-4" strokeWidth={1.5} />
-          </button>
-
-          <button
-            type="button"
+          />
+          <KairoIconButton
+            ariaLabel="Undo swipe"
+            variant="surface"
+            size="sm"
+            isDisabled={!canUndo}
+            icon={<RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />}
             onClick={onUndo}
-            disabled={!canUndo}
-            aria-label="Undo swipe"
-            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] disabled:opacity-35 active:scale-95 transition-transform cursor-pointer"
-          >
-            <RotateCcw className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </button>
-
-          <button
-            type="button"
+          />
+          <KairoIconButton
+            ariaLabel="Save role"
+            variant="surface"
+            size="sm"
+            icon={<Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />}
             onClick={() => onSave(topJob)}
-            aria-label="Save role"
-            className="w-8 h-8 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[var(--text-secondary)] flex items-center justify-center hover:text-[var(--text-primary)] active:scale-95 transition-transform cursor-pointer"
-          >
-            <Bookmark className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </button>
-
-          <button
-            type="button"
+          />
+          <KairoIconButton
+            ariaLabel="Queue to Applications"
+            variant="forest"
+            size="md"
+            icon={<Check className="w-4 h-4" strokeWidth={2} />}
             onClick={() => triggerSwipe("right")}
-            aria-label="Queue to Applications"
-            className="w-9 h-9 rounded-full bg-[var(--bubble-user-bg)] text-[var(--bubble-user-ink)] flex items-center justify-center hover:opacity-90 active:scale-95 transition-transform cursor-pointer"
-          >
-            <Check className="w-4 h-4" strokeWidth={2} />
-          </button>
+          />
         </div>
 
         <span className="text-[11px] text-[var(--text-muted)] font-mono-num">
