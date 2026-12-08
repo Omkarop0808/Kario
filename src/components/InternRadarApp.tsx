@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
-import { SignInButton, UserButton, useUser } from "@clerk/nextjs";
+import { SignInButton, SignUpButton, UserButton, useUser } from "@clerk/nextjs";
 import {
   Briefcase,
   Calendar,
@@ -454,6 +454,139 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
 
   const activeAppList = appBuckets[appSubTab];
   const activeRefList = refBuckets[refSubTab];
+
+  // Mandatory Full-Screen Auth Gate — users must sign in or sign up before entering Home
+  if (!showSplash && !isLoaded) {
+    return (
+      <div
+        data-theme={theme}
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex items-center justify-center"
+      >
+        <div className="flex flex-col items-center gap-3">
+          <img
+            src="/icon.svg"
+            alt="Kairo"
+            className="w-12 h-12 rounded-2xl border border-[var(--border-hairline)]"
+          />
+          <Loader2 className="w-4 h-4 animate-spin text-[var(--cta-bg)]" />
+        </div>
+      </div>
+    );
+  }
+
+  if (!showSplash && isLoaded && !isSignedIn) {
+    return (
+      <div
+        data-theme={theme}
+        className="min-h-screen bg-[var(--bg-canvas)] text-[var(--text-primary)] flex justify-center transition-colors duration-200"
+      >
+        <div className="w-full max-w-[440px] min-h-screen bg-[var(--bg-canvas)] sm:border-x sm:border-[var(--border-hairline)] flex flex-col justify-between relative overflow-hidden px-6 py-8">
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 surface-auth-glow" />
+
+          {/* Top Bar with Brand + Theme Toggle */}
+          <div className="relative z-10 flex items-center justify-between">
+            <div className="flex items-center gap-2.5">
+              <img
+                src="/icon.svg"
+                alt="Kairo"
+                className="w-9 h-9 rounded-xl border border-[var(--border-strong)]"
+              />
+              <span className="text-[17px] font-semibold tracking-[-0.02em] text-[var(--text-primary)]">
+                Kairo
+              </span>
+            </div>
+            <button
+              type="button"
+              onClick={() => setTheme((t) => (t === "dark" ? "light" : "dark"))}
+              className="px-3 py-1.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-xs font-medium text-[var(--text-secondary)] hover:text-[var(--text-primary)] cursor-pointer"
+            >
+              {theme === "dark" ? "Light mode" : "Dark mode"}
+            </button>
+          </div>
+
+          {/* Center Hero & Features */}
+          <div className="relative z-10 space-y-6 my-auto py-8">
+            <div className="space-y-3">
+              <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] text-xs font-medium text-[var(--cta-bg)]">
+                Personal internship copilot
+              </span>
+              <h1 className="text-[30px] font-semibold tracking-[-0.03em] leading-[1.12] text-[var(--text-primary)]">
+                Find live AI and SWE internships, reach real founders.
+              </h1>
+              <p className="text-[14px] leading-relaxed text-[var(--text-secondary)]">
+                Sign in to sync your resume, track applications, and open direct LinkedIn referral profiles.
+              </p>
+            </div>
+
+            <div className="space-y-2.5">
+              {[
+                {
+                  icon: Radar,
+                  title: "Fresh daily roles across 5 platforms",
+                  desc: "Internshala, LinkedIn Jobs, Hidden Posts, Wellfound, Foundit and Remote boards.",
+                },
+                {
+                  icon: UserCheck,
+                  title: "Direct LinkedIn profiles for referrals",
+                  desc: "Real HR, Founder, and CTO profiles with tailored cold DMs and emails.",
+                },
+                {
+                  icon: Sparkles,
+                  title: "Zero fake mills, zero repeats",
+                  desc: "Crossed-out roles stay hidden permanently and pay-to-train scams are filtered out.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-2xl bg-[var(--bg-surface)] border border-[var(--border-hairline)] p-3.5 flex items-start gap-3"
+                  >
+                    <div className="w-9 h-9 rounded-xl bg-[var(--bg-elevated)] text-[var(--cta-bg)] flex items-center justify-center shrink-0">
+                      <Icon className="w-4 h-4" strokeWidth={1.75} />
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-[13px] font-semibold text-[var(--text-primary)]">
+                        {item.title}
+                      </p>
+                      <p className="text-[12px] text-[var(--text-secondary)] leading-snug mt-0.5">
+                        {item.desc}
+                      </p>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
+          {/* Bottom Auth Actions (Google & GitHub via Clerk) */}
+          <div className="relative z-10 space-y-2.5 pt-2">
+            <SignInButton mode="modal">
+              <button
+                type="button"
+                className="w-full h-12 rounded-full bg-[var(--cta-bg)] text-[var(--cta-ink)] text-[14px] font-semibold whitespace-nowrap hover:opacity-92 transition-opacity cursor-pointer"
+              >
+                Sign in with Google or GitHub
+              </button>
+            </SignInButton>
+
+            <SignUpButton mode="modal">
+              <button
+                type="button"
+                className="w-full h-11 rounded-full bg-[var(--bg-surface)] border border-[var(--border-strong)] text-[var(--text-primary)] text-[13.5px] font-medium hover:bg-[var(--bg-elevated)] transition-colors cursor-pointer"
+              >
+                Create a new account
+              </button>
+            </SignUpButton>
+
+            <p className="text-center text-[11px] text-[var(--text-muted)] pt-1">
+              Secured with Google and GitHub OAuth. Your resume and tracker stay private to your account.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div
