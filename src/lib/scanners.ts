@@ -167,7 +167,37 @@ export async function verifyJobOpen(url: string): Promise<{ open: boolean; reaso
  *    specifically for AI Agent / GenAI / LLM / Full-Stack internships so high-signal roles
  *    like "AI Agent Development" are always caught while unrelated finance/investment roles are rejected.
  */
-export async function scanInternshala(profile: CandidateProfile): Promise<JobCard[]> {
+function inferPostedAtFromText(text: string): { postedAt: string; freshnessLabel: string } {
+  const now = Date.now();
+  if (/\b(just now|minutes? ago|mins? ago)\b/i.test(text)) {
+    return { postedAt: new Date(now - 30 * 60_000).toISOString(), freshnessLabel: "Just now" };
+  }
+  const hrMatch = text.match(/\b(\d{1,2})\s*(?:hours?|hrs?)\s*ago\b/i);
+  if (hrMatch) {
+    const hrs = Math.min(23, Math.max(1, Number(hrMatch[1])));
+    return {
+      postedAt: new Date(now - hrs * 3600_000).toISOString(),
+      freshnessLabel: hrs <= 3 ? "Just now" : `${hrs}h ago`,
+    };
+  }
+  if (/\b(few hours ago|today)\b/i.test(text)) {
+    return { postedAt: new Date(now - 4 * 3600_000).toISOString(), freshnessLabel: "Today" };
+  }
+  const dayMatch = text.match(/\b(\d{1,2})\s*days?\s*ago\b/i);
+  if (dayMatch) {
+    const days = Math.min(30, Math.max(1, Number(dayMatch[1])));
+    return {
+      postedAt: new Date(now - days * 24 * 3600_000).toISOString(),
+      freshnessLabel: days === 1 ? "1d ago" : `${days}d ago`,
+    };
+  }
+  return { postedAt: new Date(now).toISOString(), freshnessLabel: "Fresh" };
+}
+
+export async function scanInternshala(
+  profile: CandidateProfile,
+  freshOnly = false
+): Promise<JobCard[]> {
   if (!getFirecrawlKey()) return [];
 
   const scrapeTargets = [
@@ -233,6 +263,8 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
           profile
         );
 
+        const { postedAt, freshnessLabel } = inferPostedAtFromText(cleanMeta);
+
         results.push({
           id: makeId("internshala", url),
           title,
@@ -249,6 +281,8 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
           applyUrl: url,
           verifiedStatus: "Live",
           discoveredAt: new Date().toISOString(),
+          postedAt,
+          freshnessLabel,
           status: "new",
           snippet: cleanMeta.slice(0, 220),
         });
@@ -256,7 +290,7 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
       }
     }),
     ...searchQueries.map(async (q) => {
-      const items = await firecrawlSearchV2(q, 6, "qdr:m");
+      const items = await firecrawlSearchV2(q, 6, freshOnly ? "qdr:d" : "qdr:w");
       for (const item of items) {
         const url = String(item.url || "").trim();
         if (!/^https:\/\/internshala\.com\/internship\/detail\//i.test(url) || seen.has(url)) continue;
@@ -284,6 +318,8 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
           profile
         );
 
+        const { postedAt, freshnessLabel } = inferPostedAtFromText(desc);
+
         results.push({
           id: makeId("internshala", url),
           title: title.slice(0, 80),
@@ -299,6 +335,8 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
           applyUrl: url,
           verifiedStatus: "Live",
           discoveredAt: new Date().toISOString(),
+          postedAt: freshOnly ? new Date().toISOString() : postedAt,
+          freshnessLabel: freshOnly ? "Today" : freshnessLabel,
           status: "new",
           snippet: desc.slice(0, 220),
         });
@@ -312,7 +350,10 @@ export async function scanInternshala(profile: CandidateProfile): Promise<JobCar
 /**
  * 2. LinkedIn Normal Jobs — Direct linkedin.com/jobs/view/ listings (past 7 days)
  */
-export async function scanLinkedInJobs(profile: CandidateProfile): Promise<JobCard[]> {
+export async function scanLinkedInJobs(
+  profile: CandidateProfile,
+  freshOnly = false
+): Promise<JobCard[]> {
   if (!getFirecrawlKey()) return [];
 
   const queries = [
@@ -325,7 +366,7 @@ export async function scanLinkedInJobs(profile: CandidateProfile): Promise<JobCa
 
   await Promise.all(
     queries.map(async (q) => {
-      const items = await firecrawlSearchV2(q, 6, "qdr:w");
+      const items = await firecrawlSearchV2(q, 6, freshOnly ? "qdr:d" : "qdr:w");
       for (const item of items) {
         const cleanUrl = await unwrapRedirect(item.url || "");
         if (!/linkedin\.com\/jobs\/view\//i.test(cleanUrl) || seen.has(cleanUrl)) continue;
@@ -373,6 +414,8 @@ export async function scanLinkedInJobs(profile: CandidateProfile): Promise<JobCa
           applyUrl: cleanUrl,
           verifiedStatus: "Live",
           discoveredAt: new Date().toISOString(),
+          postedAt: new Date().toISOString(),
+          freshnessLabel: freshOnly ? "Today" : "Past 7d",
           status: "new",
           snippet: desc.slice(0, 220),
         });
@@ -386,7 +429,10 @@ export async function scanLinkedInJobs(profile: CandidateProfile): Promise<JobCa
 /**
  * 3. LinkedIn Hidden Hiring Posts — Verified reachable past-7d founder/recruiter posts only
  */
-export async function scanLinkedInHidden(profile: CandidateProfile): Promise<JobCard[]> {
+export async function scanLinkedInHidden(
+  profile: CandidateProfile,
+  freshOnly = false
+): Promise<JobCard[]> {
   if (!getFirecrawlKey() || !profile.preferences.includeHiddenLinkedIn) return [];
 
   const queries = [
@@ -400,7 +446,7 @@ export async function scanLinkedInHidden(profile: CandidateProfile): Promise<Job
 
   await Promise.all(
     queries.map(async (query) => {
-      const items = await firecrawlSearchV2(query, 5, "qdr:w");
+      const items = await firecrawlSearchV2(query, 5, freshOnly ? "qdr:d" : "qdr:w");
       for (const item of items) {
         const cleanUrl = await unwrapRedirect(item.url || "");
         if (!/linkedin\.com\/posts\/[^\/]+activity-\d+/i.test(cleanUrl) || seen.has(cleanUrl)) {
@@ -458,6 +504,8 @@ export async function scanLinkedInHidden(profile: CandidateProfile): Promise<Job
           applyUrl: cleanUrl,
           verifiedStatus: "Past 7d",
           discoveredAt: new Date().toISOString(),
+          postedAt: new Date().toISOString(),
+          freshnessLabel: freshOnly ? "Today" : "Past 7d",
           status: "new",
           snippet: desc.slice(0, 220),
           recruiterEmail: emailMatch ? emailMatch[0] : undefined,
@@ -472,13 +520,16 @@ export async function scanLinkedInHidden(profile: CandidateProfile): Promise<Job
 /**
  * 4. Foundit (foundit.in) — Live tech/AI internships in India & Mumbai
  */
-export async function scanFoundit(profile: CandidateProfile): Promise<JobCard[]> {
+export async function scanFoundit(
+  profile: CandidateProfile,
+  freshOnly = false
+): Promise<JobCard[]> {
   if (!getFirecrawlKey()) return [];
 
   const items = await firecrawlSearchV2(
     'site:foundit.in/job ("AI Intern" OR "Full Stack Intern" OR "Software Developer Intern" OR "Python Intern" OR "React Intern") ("Mumbai" OR "Remote" OR "India")',
     6,
-    "qdr:m"
+    freshOnly ? "qdr:d" : "qdr:w"
   );
 
   const results: JobCard[] = [];
@@ -530,7 +581,10 @@ export async function scanFoundit(profile: CandidateProfile): Promise<JobCard[]>
 /**
  * 5. Remote Sites & Startup Boards — Wellfound + YC Work at a Startup + Remotive + RemoteOK
  */
-export async function scanRemoteSites(profile: CandidateProfile): Promise<JobCard[]> {
+export async function scanRemoteSites(
+  profile: CandidateProfile,
+  freshOnly = false
+): Promise<JobCard[]> {
   const results: JobCard[] = [];
   const seen = new Set<string>();
 
@@ -538,7 +592,7 @@ export async function scanRemoteSites(profile: CandidateProfile): Promise<JobCar
     firecrawlSearchV2(
       '(site:wellfound.com/jobs OR site:workatastartup.com/jobs) ("AI Intern" OR "Full Stack Intern" OR "Software Engineer Intern" OR "AI Agent") ("India" OR "Remote" OR "Mumbai")',
       6,
-      "qdr:m"
+      freshOnly ? "qdr:d" : "qdr:w"
     ),
     (async () => {
       try {
@@ -652,6 +706,8 @@ export async function scanRemoteSites(profile: CandidateProfile): Promise<JobCar
       applyUrl: url,
       verifiedStatus: "Live",
       discoveredAt: new Date().toISOString(),
+      postedAt: rj?.publication_date ? new Date(String(rj.publication_date)).toISOString() : new Date().toISOString(),
+      freshnessLabel: "Remotive",
       status: "new",
       snippet: `Remotive verified remote role (${loc}).`,
     });
@@ -696,6 +752,8 @@ export async function scanRemoteSites(profile: CandidateProfile): Promise<JobCar
       applyUrl: url,
       verifiedStatus: "Live",
       discoveredAt: new Date().toISOString(),
+      postedAt: okj?.date ? new Date(String(okj.date)).toISOString() : new Date().toISOString(),
+      freshnessLabel: "RemoteOK",
       status: "new",
       snippet: `RemoteOK verified role · ${tagsArr.slice(0, 5).join(", ")}`,
     });

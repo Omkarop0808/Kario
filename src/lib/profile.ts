@@ -139,6 +139,39 @@ export function scoreOpportunity(
   };
 }
 
+const FAKE_OR_SPAM_COMPANIES =
+  /\b(codsoft|oasis infobyte|bharat intern|prodigy infotech|codealpha|technohacks|octanet|encryptix|vaultofcodes|internpe|cipherbyte|codeclause|motioncut|skillcraft|shadowfox|cognifyz|apexplanet|main flow|slash mark|unified mentor|zidio|ybi foundation|corizo|teachnook|coincent|rinex|verzeo|1stop|acmegrade|smartknower|personifwy|pantech|skillvertex|edureka|next24tech|systemtron|afame|growintern|banao technologies)\b/i;
+
+export function isFakeOrSpamJob(
+  title: string,
+  company: string,
+  snippet: string,
+  stipend: string
+): boolean {
+  const hay = `${title} ${company} ${snippet} ${stipend}`.toLowerCase();
+
+  // 1. Known pay-to-train / fake certificate internship mills that repost constantly
+  if (FAKE_OR_SPAM_COMPANIES.test(`${company} ${title} ${snippet}`)) {
+    return true;
+  }
+
+  // 2. Scam / ghost / pay-to-intern red flags
+  if (
+    /\b(certificate fee|security deposit|training cum internship|training-cum-internship|pay to join|registration fee|registration charge|course fee|bootcamp fee|guaranteed placement|guaranteed job|no interview.*direct|direct selection without interview|mass hiring \d{2,}|join whatsapp group|join telegram channel|refer and earn|earn up to ₹\s*\d{2,},?000\s*\/\s*week|stipend based on performance only|performance based only|unpaid.*certificate)\b/i.test(
+      hay
+    )
+  ) {
+    return true;
+  }
+
+  // 3. Clickbait / emoji-stuffed spammy titles with zero real role clarity
+  if (/🔥{2,}|🚨{2,}|💰{2,}|100%\s*guaranteed|apply fast limited seats/i.test(title)) {
+    return true;
+  }
+
+  return false;
+}
+
 export function isDisqualified(
   title: string,
   company: string,
@@ -148,6 +181,11 @@ export function isDisqualified(
 ): boolean {
   const titleLower = title.toLowerCase();
   const hay = `${title} ${company} ${snippet} ${stipend}`.toLowerCase();
+
+  // 0. Always drop fake / spam / pay-to-train internship mills
+  if (isFakeOrSpamJob(title, company, snippet, stipend)) {
+    return true;
+  }
 
   // 1. Strictly drop non-tech / finance / investment / sales / marketing / HR / ops roles
   if (

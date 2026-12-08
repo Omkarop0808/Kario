@@ -30,24 +30,29 @@ interface ScanResponse {
   jobs: JobCard[];
 }
 
-async function executeScan(userId: string | null, force = false): Promise<ScanResponse> {
+async function executeScan(
+  userId: string | null,
+  force = false,
+  freshOnly = false
+): Promise<ScanResponse> {
+  const cacheKey = freshOnly ? "v2:today" : "v2:latest";
   if (!force) {
-    const recent = getCached<ScanResponse>("scan", "v2:latest");
+    const recent = getCached<ScanResponse>("scan", cacheKey);
     if (recent) {
       return { ...recent, cached: true, jobs: await loadJobs(userId) };
     }
   }
 
-  return singleFlight("live-scan-v2", async () => {
+  return singleFlight(`live-scan-${cacheKey}`, async () => {
     const [profile, existing] = await Promise.all([loadProfile(userId), loadJobs(userId)]);
 
     const [internshalaJobs, linkedinJobs, linkedinHidden, founditJobs, remoteJobs] =
       await Promise.all([
-        scanInternshala(profile),
-        scanLinkedInJobs(profile),
-        scanLinkedInHidden(profile),
-        scanFoundit(profile),
-        scanRemoteSites(profile),
+        scanInternshala(profile, freshOnly),
+        scanLinkedInJobs(profile, freshOnly),
+        scanLinkedInHidden(profile, freshOnly),
+        scanFoundit(profile, freshOnly),
+        scanRemoteSites(profile, freshOnly),
       ]);
 
     // Prune any previously saved irrelevant/disqualified roles (e.g., Investment Research)
@@ -85,7 +90,7 @@ async function executeScan(userId: string | null, force = false): Promise<ScanRe
       jobs: merged,
     };
 
-    setCached("scan", "v2:latest", payload, SCAN_COOLDOWN_MS);
+    setCached("scan", cacheKey, payload, SCAN_COOLDOWN_MS);
     return payload;
   });
 }
@@ -102,7 +107,8 @@ export async function POST(req: NextRequest) {
   try {
     const { userId } = await auth();
     const force = req.nextUrl.searchParams.get("force") === "1";
-    const result = await executeScan(userId, force);
+    const freshOnly = req.nextUrl.searchParams.get("window") === "24h";
+    const result = await executeScan(userId, force, freshOnly);
     return NextResponse.json(result);
   } catch (err) {
     return NextResponse.json(

@@ -35,6 +35,23 @@ interface InternRadarAppProps {
 
 type MainTab = "home" | "applications" | "referrals" | "profile";
 type SubStatusTab = "ready" | "progress" | "sent";
+type FreshnessWindow = "all" | "24h" | "12h" | "justnow";
+
+function normUrlKey(url: string): string {
+  return url.trim().toLowerCase().replace(/\?.*$/, "").replace(/\/+$/, "");
+}
+
+function normJobKey(company: string, title: string): string {
+  const clean = (s: string) =>
+    s.toLowerCase().replace(/\(.*?\)/g, "").replace(/[^a-z0-9]+/g, " ").trim();
+  return `${clean(company)}::${clean(title)}`;
+}
+
+function getJobAgeHours(job: JobCard): number {
+  const ts = Date.parse(job.postedAt || job.discoveredAt || "");
+  if (Number.isNaN(ts)) return 999;
+  return Math.max(0, (Date.now() - ts) / 3600_000);
+}
 type FeedFilter =
   | "All"
   | "AI / GenAI"
@@ -95,6 +112,8 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
 
   // Home state
   const [filter, setFilter] = useState<FeedFilter>("All");
+  const [freshWindow, setFreshWindow] = useState<FreshnessWindow>("all");
+  const [dismissedKeys, setDismissedKeys] = useState<Record<string, boolean>>({});
   const [showFilters, setShowFilters] = useState(false);
   const [showSearch, setShowSearch] = useState(false);
   const [search, setSearch] = useState("");
@@ -110,6 +129,43 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
       chatEndRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
     }
   }, [chatMessages, chatLoading]);
+
+  // Load permanently dismissed (crossed-out) jobs from localStorage + auto-scan once per new day
+  useEffect(() => {
+    try {
+      const raw = localStorage.getItem("kairo_dismissed_v1");
+      if (raw) {
+        const parsed = JSON.parse(raw) as Record<string, boolean>;
+        if (parsed && typeof parsed === "object") setDismissedKeys(parsed);
+      }
+    } catch {
+      // ignore storage errors
+    }
+
+    try {
+      const todayKey = new Date().toISOString().slice(0, 10);
+      const lastDay = localStorage.getItem("kairo_last_daily_scan");
+      if (lastDay !== todayKey) {
+        localStorage.setItem("kairo_last_daily_scan", todayKey);
+        fetch("/api/scan?window=24h", { method: "POST" })
+          .then((r) => r.json())
+          .then((data) => {
+            if (data?.ok && Array.isArray(data.jobs)) {
+              setJobs(data.jobs);
+              if (data.addedCount > 0) {
+                flashPill(`Auto-fetched ${data.addedCount} new roles from today`);
+              }
+            }
+          })
+          .catch(() => {
+            // silent background auto-scan
+          });
+      }
+    } catch {
+      // ignore
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
   const [openedIds, setOpenedIds] = useState<Record<string, boolean>>({});
 
   // Applications & Referrals state
@@ -172,6 +228,33 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
     if (recordUndo && existing) {
       setUndoStack((prev) => [...prev.slice(-10), { id, prevStatus: existing.status }]);
     }
+    if (existing) {
+      const uKey = normUrlKey(existing.applyUrl);
+      const fpKey = normJobKey(existing.company, existing.title);
+      if (status === "skipped") {
+        setDismissedKeys((prev) => {
+          const next = { ...prev, [uKey]: true, [fpKey]: true };
+          try {
+            localStorage.setItem("kairo_dismissed_v1", JSON.stringify(next));
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      } else if (existing.status === "skipped") {
+        setDismissedKeys((prev) => {
+          const next = { ...prev };
+          delete next[uKey];
+          delete next[fpKey];
+          try {
+            localStorage.setItem("kairo_dismissed_v1", JSON.stringify(next));
+          } catch {
+            // ignore
+          }
+          return next;
+        });
+      }
+    }
     setJobs((prev) => prev.map((j) => (j.id === id ? { ...j, status } : j)));
     try {
       await fetch("/api/jobs", {
@@ -192,15 +275,26 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
     flashPill("Restored previous card");
   };
 
-  const handleScanNow = async () => {
+  const handleScanNow = async (todayOnly = false) => {
     setScanning(true);
     setShowPlusMenu(false);
-    flashPill("Scanning Internshala, LinkedIn, Foundit & Remote...");
+    flashPill(
+      todayOnly
+        ? "Fetching fresh roles from past 24 hours..."
+        : "Scanning Internshala, LinkedIn, Foundit & Remote..."
+    );
     try {
-      const res = await fetch("/api/scan?force=1", { method: "POST" });
+      const endpoint = todayOnly ? "/api/scan?force=1&window=24h" : "/api/scan?force=1";
+      const res = await fetch(endpoint, { method: "POST" });
       const data = await res.json();
       if (data?.ok && Array.isArray(data.jobs)) {
         setJobs(data.jobs);
+        if (todayOnly) setFreshWindow("24h");
+        try {
+          localStorage.setItem("kairo_last_daily_scan", new Date().toISOString().slice(0, 10));
+        } catch {
+          // ignore
+        }
         flashPill(
           data.addedCount > 0
             ? `Added ${data.addedCount} new verified roles`
@@ -274,10 +368,40 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
     }
   };
 
-  // Filtered active swipe deck (new roles not yet swiped)
-  const deckJobs = useMemo(() => {
+  // Permanently non-dismissed "new" pool (for accurate Fresh Today counts)
+  const freshPool = useMemo(() => {
     return jobs.filter((job) => {
       if (job.status !== "new") return false;
+      if (
+        dismissedKeys[normUrlKey(job.applyUrl)] ||
+        dismissedKeys[normJobKey(job.company, job.title)]
+      ) {
+        return false;
+      }
+      return true;
+    });
+  }, [jobs, dismissedKeys]);
+
+  const freshCounts = useMemo(() => {
+    let h24 = 0;
+    let h12 = 0;
+    let justNow = 0;
+    for (const j of freshPool) {
+      const hrs = getJobAgeHours(j);
+      if (hrs <= 24) h24++;
+      if (hrs <= 12) h12++;
+      if (hrs <= 3) justNow++;
+    }
+    return { all: freshPool.length, h24, h12, justNow };
+  }, [freshPool]);
+
+  // Filtered active swipe deck (new roles not yet swiped & not permanently dismissed)
+  const deckJobs = useMemo(() => {
+    const filtered = freshPool.filter((job) => {
+      if (freshWindow === "24h" && getJobAgeHours(job) > 24) return false;
+      if (freshWindow === "12h" && getJobAgeHours(job) > 12) return false;
+      if (freshWindow === "justnow" && getJobAgeHours(job) > 3) return false;
+
       if (search.trim()) {
         const q = search.toLowerCase();
         const hay = `${job.title} ${job.company} ${job.location} ${job.tags.join(" ")} ${job.matchReason}`.toLowerCase();
@@ -300,7 +424,12 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
         );
       return true;
     });
-  }, [jobs, filter, search]);
+
+    if (freshWindow !== "all") {
+      return [...filtered].sort((a, b) => getJobAgeHours(a) - getJobAgeHours(b));
+    }
+    return filtered;
+  }, [freshPool, freshWindow, filter, search]);
 
   // Applications buckets (Ready to send = saved + top queued, In progress = applied, Sent = emailed/interview)
   const appBuckets = useMemo(() => {
@@ -412,7 +541,7 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                   <div className="flex flex-col items-center min-w-0">
                     <button
                       type="button"
-                      onClick={handleScanNow}
+                      onClick={() => handleScanNow(false)}
                       disabled={scanning || uploadingResume}
                       className="inline-flex items-center gap-2 h-10 px-3.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] max-w-[235px] cursor-pointer hover:border-[var(--border-strong)]"
                     >
@@ -496,20 +625,65 @@ export function InternRadarApp({ initialJobs, initialProfile }: InternRadarAppPr
                 </div>
               )}
 
-              <div className="text-center space-y-1.5">
-                <p className="text-[11.5px] text-[var(--text-muted)]">
-                  Your history is kept · {appBuckets.ready.length + appBuckets.sent.length}{" "}
-                  applications tracked
-                </p>
-                <span className="inline-block px-3 py-0.5 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11px] text-[var(--text-secondary)]">
-                  Today · 9:00 AM IST
-                </span>
+              {/* Dedicated Fresh Today Panel (All · 24h · 12h · Just now + 1-tap Fetch Today) */}
+              <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-2.5 space-y-2">
+                <div className="flex items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="w-2 h-2 rounded-full bg-[var(--accent-emerald)] shrink-0" />
+                    <span className="text-xs font-medium text-[var(--text-primary)] truncate">
+                      Fresh Today
+                    </span>
+                    <span className="text-[11px] text-[var(--text-muted)] font-mono-num">
+                      · {freshCounts.h24} in 24h
+                    </span>
+                  </div>
+                  <button
+                    type="button"
+                    disabled={scanning}
+                    onClick={() => handleScanNow(true)}
+                    className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[var(--bg-elevated)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-primary)] hover:border-[var(--border-strong)] disabled:opacity-50 cursor-pointer"
+                  >
+                    <RefreshCw className={`w-3 h-3 ${scanning ? "animate-spin" : ""}`} />
+                    Fetch today
+                  </button>
+                </div>
+
+                <div className="grid grid-cols-4 gap-1 bg-[var(--bg-elevated)] p-1 rounded-full">
+                  {(
+                    [
+                      ["all", `All (${freshCounts.all})`],
+                      ["24h", `24h (${freshCounts.h24})`],
+                      ["12h", `12h (${freshCounts.h12})`],
+                      ["justnow", `Just now (${freshCounts.justNow})`],
+                    ] as const
+                  ).map(([key, label]) => (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setFreshWindow(key)}
+                      className={`py-1 rounded-full text-[11px] font-medium transition-colors cursor-pointer truncate px-1 ${
+                        freshWindow === key
+                          ? "bg-[var(--cta-bg)] text-[var(--cta-ink)] font-semibold"
+                          : "text-[var(--text-secondary)] hover:text-[var(--text-primary)]"
+                      }`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
               </div>
 
               {/* Status Lead-in */}
-              <p className="text-[13px] text-[var(--text-secondary)] px-0.5">
-                <strong className="text-[var(--text-primary)]">{deckJobs.length} live roles</strong>{" "}
-                matched to your resume. {appBuckets.ready.length} queued in Applications.
+              <p className="text-[12.5px] text-[var(--text-secondary)] px-0.5">
+                <strong className="text-[var(--text-primary)]">{deckJobs.length} verified roles</strong>{" "}
+                {freshWindow === "all"
+                  ? "matched to your resume"
+                  : freshWindow === "24h"
+                    ? "from the past 24 hours"
+                    : freshWindow === "12h"
+                      ? "from the past 12 hours"
+                      : "posted just now"}
+                . {appBuckets.ready.length} queued in Applications.
               </p>
 
               {/* THE SWIPEABLE STACKED CARD DECK */}

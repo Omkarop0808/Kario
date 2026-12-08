@@ -26,6 +26,8 @@ export interface JobCard {
   applyUrl: string;
   verifiedStatus: "Live" | "Open" | "Past 7d";
   discoveredAt: string;
+  postedAt?: string;
+  freshnessLabel?: string;
   status: TrackerStatus;
   snippet?: string;
   recruiterEmail?: string;

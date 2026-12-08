@@ -2,7 +2,7 @@ import fs from "fs";
 import path from "path";
 import { createClient, SupabaseClient } from "@supabase/supabase-js";
 import { CandidateProfile, JobCard } from "./types";
-import { DEFAULT_PROFILE, sortJobs } from "./profile";
+import { DEFAULT_PROFILE, isDisqualified, sortJobs } from "./profile";
 import { SEED_JOBS } from "./seed-jobs";
 
 let supabaseSingleton: SupabaseClient | null = null;
@@ -19,6 +19,23 @@ function getSupabase(): SupabaseClient | null {
   return supabaseSingleton;
 }
 
+function normalizeUrl(url: string): string {
+  return url
+    .trim()
+    .toLowerCase()
+    .replace(/\?.*$/, "")
+    .replace(/\/+$/, "");
+}
+
+export function jobFingerprint(company: string, title: string): string {
+  const norm = (s: string) =>
+    s
+      .toLowerCase()
+      .replace(/\(.*?\)/g, "")
+      .replace(/[^a-z0-9]+/g, " ")
+      .trim();
+  return `${norm(company)}::${norm(title)}`;
+}
 function safeUserKey(userId?: string | null): string {
   if (!userId) return "default";
   return userId.replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 64) || "default";
@@ -54,10 +71,16 @@ export async function loadJobs(userId?: string | null): Promise<JobCard[]> {
         .select("data, status")
         .eq("user_id", userKey);
       if (!error && Array.isArray(data) && data.length > 0) {
-        const jobs = data.map((row) => ({
-          ...(row.data as JobCard),
-          status: (row.status || (row.data as JobCard).status || "new") as JobCard["status"],
-        }));
+        const jobs = data
+          .map((row) => ({
+            ...(row.data as JobCard),
+            status: (row.status || (row.data as JobCard).status || "new") as JobCard["status"],
+          }))
+          .filter(
+            (j) =>
+              j.status !== "new" ||
+              !isDisqualified(j.title, j.company, j.snippet || "", j.stipend)
+          );
         return sortJobs(jobs);
       }
       if (!error && Array.isArray(data) && data.length === 0) {
@@ -119,16 +142,24 @@ export function mergeJobs(
   incoming: JobCard[]
 ): { merged: JobCard[]; addedCount: number } {
   const byUrl = new Map<string, JobCard>();
+  const seenFingerprints = new Set<string>();
+
   for (const job of existing) {
-    byUrl.set(job.applyUrl.toLowerCase(), job);
+    byUrl.set(normalizeUrl(job.applyUrl), job);
+    seenFingerprints.add(jobFingerprint(job.company, job.title));
   }
+
   let addedCount = 0;
   for (const job of incoming) {
-    const key = job.applyUrl.toLowerCase();
-    if (!byUrl.has(key)) {
-      byUrl.set(key, job);
-      addedCount++;
+    const urlKey = normalizeUrl(job.applyUrl);
+    const fp = jobFingerprint(job.company, job.title);
+    // Never re-add a job that already exists (especially skipped/crossed-out or ghost reposts)
+    if (byUrl.has(urlKey) || seenFingerprints.has(fp)) {
+      continue;
     }
+    byUrl.set(urlKey, job);
+    seenFingerprints.add(fp);
+    addedCount++;
   }
   return { merged: sortJobs(Array.from(byUrl.values())), addedCount };
 }

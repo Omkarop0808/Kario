@@ -29,6 +29,18 @@ interface SwipeCardDeckProps {
 
 const BANNER_VARS = ["var(--banner-0)", "var(--banner-1)", "var(--banner-2)", "var(--banner-3)"];
 
+function formatRelativeTime(job: JobCard): string {
+  const ts = Date.parse(job.postedAt || job.discoveredAt || "");
+  if (Number.isNaN(ts)) return job.freshnessLabel || "Live";
+  const mins = Math.max(0, Math.floor((Date.now() - ts) / 60_000));
+  if (mins < 60) return "Just now";
+  const hrs = Math.floor(mins / 60);
+  if (hrs <= 3) return "Just now";
+  if (hrs < 24) return `${hrs}h ago`;
+  const days = Math.floor(hrs / 24);
+  return days === 1 ? "1d ago" : `${days}d ago`;
+}
+
 function getInitials(name: string): string {
   const words = name.replace(/[^a-zA-Z0-9\s]/g, "").trim().split(/\s+/);
   if (words.length >= 2) return (words[0][0] + words[1][0]).toUpperCase();
@@ -192,9 +204,14 @@ export function SwipeCardDeck({
                   <div className="absolute inset-0 surface-card-fade" />
 
                   <div className="absolute top-3 left-4 right-4 flex items-center justify-between gap-2">
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-primary)]">
-                      {job.platform}
-                    </span>
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[11px] font-medium text-[var(--text-primary)] truncate">
+                        {job.platform}
+                      </span>
+                      <span className="inline-flex items-center px-2 py-1 rounded-full bg-[var(--bg-surface)] border border-[var(--border-hairline)] text-[10.5px] font-medium text-[var(--text-secondary)] font-mono-num shrink-0">
+                        {formatRelativeTime(job)}
+                      </span>
+                    </div>
 
                     <div className="flex items-center gap-1.5">
                       {isOpened && (
